@@ -1,6 +1,6 @@
 {
  "type": "bundle",
- "id": "bundle--9fa1fa7d-92b4-5480-86f0-6126892f9896",
+ "id": "bundle--ee87792d-c247-56cc-b210-616b3a5c2081",
  "objects": [
   {
    "type": "identity",
@@ -11109,7 +11109,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '/tmp/mcp_msf_resource.rc']",
+   "pattern": "[(file:name = 'mcp_msf_resource.rc' AND file:parent_directory_ref.path = '/tmp') OR directory:path = '/tmp/mcp_msf_resource.rc']",
    "pattern_type": "stix",
    "valid_from": "2026-11-21T00:00:00Z",
    "confidence": 60,
@@ -11453,7 +11453,7 @@
    "indicator_types": [
     "anomalous-activity"
    ],
-   "pattern": "[directory:path = 'data/conversations.db']",
+   "pattern": "[(file:name = 'conversations.db' AND file:parent_directory_ref.path = 'data') OR directory:path = 'data/conversations.db']",
    "pattern_type": "stix",
    "valid_from": "2026-11-21T00:00:00Z",
    "confidence": 30,
@@ -12047,7 +12047,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = 'C:\\\\ProgramData\\\\dsn_line.txt']",
+   "pattern": "[(file:name = 'dsn_line.txt' AND file:parent_directory_ref.path = 'C:\\\\ProgramData') OR directory:path = 'C:\\\\ProgramData\\\\dsn_line.txt']",
    "pattern_type": "stix",
    "valid_from": "2026-11-02T00:00:00Z",
    "confidence": 60,
@@ -17814,7 +17814,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '/tmp/antifox-fs']",
+   "pattern": "[(file:name = 'antifox-fs' AND file:parent_directory_ref.path = '/tmp') OR directory:path = '/tmp/antifox-fs']",
    "pattern_type": "stix",
    "valid_from": "2026-11-21T00:00:00Z",
    "confidence": 60,
@@ -18748,7 +18748,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '/usr/local/bin/.docker-network-monitor']",
+   "pattern": "[(file:name = '.docker-network-monitor' AND file:parent_directory_ref.path = '/usr/local/bin') OR directory:path = '/usr/local/bin/.docker-network-monitor']",
    "pattern_type": "stix",
    "valid_from": "2026-09-22T00:00:00Z",
    "confidence": 85,
@@ -18785,7 +18785,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '/usr/sbin/systemd-logind']",
+   "pattern": "[(file:name = 'systemd-logind' AND file:parent_directory_ref.path = '/usr/sbin') OR directory:path = '/usr/sbin/systemd-logind']",
    "pattern_type": "stix",
    "valid_from": "2026-09-22T00:00:00Z",
    "confidence": 85,
@@ -19488,7 +19488,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '/.pentestswarm/authorization.log']",
+   "pattern": "[(file:name = 'authorization.log' AND file:parent_directory_ref.path = '/.pentestswarm') OR directory:path = '/.pentestswarm/authorization.log']",
    "pattern_type": "stix",
    "valid_from": "2026-11-23T00:00:00Z",
    "confidence": 60,
@@ -19525,7 +19525,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '/data/cyberml_attackbox']",
+   "pattern": "[(file:name = 'cyberml_attackbox' AND file:parent_directory_ref.path = '/data') OR directory:path = '/data/cyberml_attackbox']",
    "pattern_type": "stix",
    "valid_from": "2025-06-24T00:00:00Z",
    "confidence": 60,
@@ -19821,7 +19821,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '/.pentestgpt/user_id']",
+   "pattern": "[(file:name = 'user_id' AND file:parent_directory_ref.path = '/.pentestgpt') OR directory:path = '/.pentestgpt/user_id']",
    "pattern_type": "stix",
    "valid_from": "2025-12-24T00:00:00Z",
    "confidence": 85,
@@ -20228,7 +20228,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '/.cai/logs/cai_']",
+   "pattern": "[(file:name = 'cai_' AND file:parent_directory_ref.path = '/.cai/logs') OR directory:path = '/.cai/logs/cai_']",
    "pattern_type": "stix",
    "valid_from": "2026-08-22T00:00:00Z",
    "confidence": 60,
@@ -20265,7 +20265,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '/.cai/api_auth.json']",
+   "pattern": "[(file:name = 'api_auth.json' AND file:parent_directory_ref.path = '/.cai') OR directory:path = '/.cai/api_auth.json']",
    "pattern_type": "stix",
    "valid_from": "2026-08-22T00:00:00Z",
    "confidence": 60,
@@ -20302,7 +20302,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '/.config/systemd/user/cai-cops-run_']",
+   "pattern": "[(file:name = 'cai-cops-run_' AND file:parent_directory_ref.path = '/.config/systemd/user') OR directory:path = '/.config/systemd/user/cai-cops-run_']",
    "pattern_type": "stix",
    "valid_from": "2026-08-22T00:00:00Z",
    "confidence": 85,
@@ -20524,7 +20524,7 @@
    "indicator_types": [
     "anomalous-activity"
    ],
-   "pattern": "[directory:path = '/etc/legal']",
+   "pattern": "[(file:name = 'legal' AND file:parent_directory_ref.path = '/etc') OR directory:path = '/etc/legal']",
    "pattern_type": "stix",
    "valid_from": "2026-11-08T00:00:00Z",
    "confidence": 30,
@@ -20783,7 +20783,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '/.cyber-autoagent/config.json']",
+   "pattern": "[(file:name = 'config.json' AND file:parent_directory_ref.path = '/.cyber-autoagent') OR directory:path = '/.cyber-autoagent/config.json']",
    "pattern_type": "stix",
    "valid_from": "2025-11-29T00:00:00Z",
    "confidence": 60,
@@ -20820,7 +20820,7 @@
    "indicator_types": [
     "anomalous-activity"
    ],
-   "pattern": "[directory:path = '/tmp/auth_wordlist.txt']",
+   "pattern": "[(file:name = 'auth_wordlist.txt' AND file:parent_directory_ref.path = '/tmp') OR directory:path = '/tmp/auth_wordlist.txt']",
    "pattern_type": "stix",
    "valid_from": "2025-11-29T00:00:00Z",
    "confidence": 30,
@@ -21005,7 +21005,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '/CVEMAP/cvemap.json']",
+   "pattern": "[(file:name = 'cvemap.json' AND file:parent_directory_ref.path = '/CVEMAP') OR directory:path = '/CVEMAP/cvemap.json']",
    "pattern_type": "stix",
    "valid_from": "2025-12-20T00:00:00Z",
    "confidence": 60,
@@ -21153,7 +21153,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '/tmp/pa_mcp_']",
+   "pattern": "[(file:name = 'pa_mcp_' AND file:parent_directory_ref.path = '/tmp') OR directory:path = '/tmp/pa_mcp_']",
    "pattern_type": "stix",
    "valid_from": "2026-11-08T00:00:00Z",
    "confidence": 60,
@@ -21190,7 +21190,7 @@
    "indicator_types": [
     "anomalous-activity"
    ],
-   "pattern": "[directory:path = 'loot/token_usage.json']",
+   "pattern": "[(file:name = 'token_usage.json' AND file:parent_directory_ref.path = 'loot') OR directory:path = 'loot/token_usage.json']",
    "pattern_type": "stix",
    "valid_from": "2026-11-08T00:00:00Z",
    "confidence": 30,
@@ -21338,7 +21338,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '/tmp/.dm_proof']",
+   "pattern": "[(file:name = '.dm_proof' AND file:parent_directory_ref.path = '/tmp') OR directory:path = '/tmp/.dm_proof']",
    "pattern_type": "stix",
    "valid_from": "2026-11-22T00:00:00Z",
    "confidence": 85,
@@ -21375,7 +21375,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '/run/darkmoon-gpu.env']",
+   "pattern": "[(file:name = 'darkmoon-gpu.env' AND file:parent_directory_ref.path = '/run') OR directory:path = '/run/darkmoon-gpu.env']",
    "pattern_type": "stix",
    "valid_from": "2026-11-22T00:00:00Z",
    "confidence": 85,
@@ -21412,7 +21412,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '/tmp/darkmoon-mcp-boot.log']",
+   "pattern": "[(file:name = 'darkmoon-mcp-boot.log' AND file:parent_directory_ref.path = '/tmp') OR directory:path = '/tmp/darkmoon-mcp-boot.log']",
    "pattern_type": "stix",
    "valid_from": "2026-11-22T00:00:00Z",
    "confidence": 85,
@@ -21449,7 +21449,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '/tmp/darkmoon-privacy.sock']",
+   "pattern": "[(file:name = 'darkmoon-privacy.sock' AND file:parent_directory_ref.path = '/tmp') OR directory:path = '/tmp/darkmoon-privacy.sock']",
    "pattern_type": "stix",
    "valid_from": "2026-11-22T00:00:00Z",
    "confidence": 85,
@@ -21486,7 +21486,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '/tmp/darkmoon_mcp_stream']",
+   "pattern": "[(file:name = 'darkmoon_mcp_stream' AND file:parent_directory_ref.path = '/tmp') OR directory:path = '/tmp/darkmoon_mcp_stream']",
    "pattern_type": "stix",
    "valid_from": "2026-11-22T00:00:00Z",
    "confidence": 85,
@@ -21560,7 +21560,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '/darkmoon-settings/campaigns/camp_']",
+   "pattern": "[(file:name = 'camp_' AND file:parent_directory_ref.path = '/darkmoon-settings/campaigns') OR directory:path = '/darkmoon-settings/campaigns/camp_']",
    "pattern_type": "stix",
    "valid_from": "2026-11-22T00:00:00Z",
    "confidence": 60,
@@ -22004,7 +22004,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '.sliver-configs/decepticon.cfg']",
+   "pattern": "[(file:name = 'decepticon.cfg' AND file:parent_directory_ref.path = '.sliver-configs') OR directory:path = '.sliver-configs/decepticon.cfg']",
    "pattern_type": "stix",
    "valid_from": "2026-11-20T00:00:00Z",
    "confidence": 85,
@@ -22189,7 +22189,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '/opt/sapper/docker/commander/SKILL.md']",
+   "pattern": "[(file:name = 'SKILL.md' AND file:parent_directory_ref.path = '/opt/sapper/docker/commander') OR directory:path = '/opt/sapper/docker/commander/SKILL.md']",
    "pattern_type": "stix",
    "valid_from": "2026-11-11T00:00:00Z",
    "confidence": 85,
@@ -22226,7 +22226,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '/opt/sapper/lib/sapper.py']",
+   "pattern": "[(file:name = 'sapper.py' AND file:parent_directory_ref.path = '/opt/sapper/lib') OR directory:path = '/opt/sapper/lib/sapper.py']",
    "pattern_type": "stix",
    "valid_from": "2026-11-11T00:00:00Z",
    "confidence": 60,
@@ -22374,7 +22374,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '~/.claude/skills/sapper-setup']",
+   "pattern": "[(file:name = 'sapper-setup' AND file:parent_directory_ref.path = '~/.claude/skills') OR directory:path = '~/.claude/skills/sapper-setup']",
    "pattern_type": "stix",
    "valid_from": "2026-11-11T00:00:00Z",
    "confidence": 60,
@@ -23336,7 +23336,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '/tmp/ns_browser_prefetch.js']",
+   "pattern": "[(file:name = 'ns_browser_prefetch.js' AND file:parent_directory_ref.path = '/tmp') OR directory:path = '/tmp/ns_browser_prefetch.js']",
    "pattern_type": "stix",
    "valid_from": "2026-11-24T00:00:00Z",
    "confidence": 60,
@@ -23558,7 +23558,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '/sandbox/workspace_']",
+   "pattern": "[(file:name = 'workspace_' AND file:parent_directory_ref.path = '/sandbox') OR directory:path = '/sandbox/workspace_']",
    "pattern_type": "stix",
    "valid_from": "2025-12-11T00:00:00Z",
    "confidence": 60,
@@ -23965,7 +23965,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '/BOAZ_beta/Boaz.py']",
+   "pattern": "[(file:name = 'Boaz.py' AND file:parent_directory_ref.path = '/BOAZ_beta') OR directory:path = '/BOAZ_beta/Boaz.py']",
    "pattern_type": "stix",
    "valid_from": "2025-11-27T00:00:00Z",
    "confidence": 60,
@@ -24298,7 +24298,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '/data/chying.db']",
+   "pattern": "[(file:name = 'chying.db' AND file:parent_directory_ref.path = '/data') OR directory:path = '/data/chying.db']",
    "pattern_type": "stix",
    "valid_from": "2026-04-25T00:00:00Z",
    "confidence": 60,
@@ -24335,7 +24335,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '/logs/chying_agent_']",
+   "pattern": "[(file:name = 'chying_agent_' AND file:parent_directory_ref.path = '/logs') OR directory:path = '/logs/chying_agent_']",
    "pattern_type": "stix",
    "valid_from": "2026-04-25T00:00:00Z",
    "confidence": 60,
@@ -24779,7 +24779,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '/tmp/sc.log']",
+   "pattern": "[(file:name = 'sc.log' AND file:parent_directory_ref.path = '/tmp') OR directory:path = '/tmp/sc.log']",
    "pattern_type": "stix",
    "valid_from": "2026-11-02T00:00:00Z",
    "confidence": 60,
@@ -24853,7 +24853,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = 'incalmo/c2server/c2server.py']",
+   "pattern": "[(file:name = 'c2server.py' AND file:parent_directory_ref.path = 'incalmo/c2server') OR directory:path = 'incalmo/c2server/c2server.py']",
    "pattern_type": "stix",
    "valid_from": "2026-11-02T00:00:00Z",
    "confidence": 85,
@@ -24890,7 +24890,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '/tmp/state_store.db']",
+   "pattern": "[(file:name = 'state_store.db' AND file:parent_directory_ref.path = '/tmp') OR directory:path = '/tmp/state_store.db']",
    "pattern_type": "stix",
    "valid_from": "2026-11-02T00:00:00Z",
    "confidence": 60,
@@ -24927,7 +24927,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = 'plugins/deception/payloads/exploit.py']",
+   "pattern": "[(file:name = 'exploit.py' AND file:parent_directory_ref.path = 'plugins/deception/payloads') OR directory:path = 'plugins/deception/payloads/exploit.py']",
    "pattern_type": "stix",
    "valid_from": "2026-11-02T00:00:00Z",
    "confidence": 60,
@@ -25260,7 +25260,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '/run/pentest-copilot.env']",
+   "pattern": "[(file:name = 'pentest-copilot.env' AND file:parent_directory_ref.path = '/run') OR directory:path = '/run/pentest-copilot.env']",
    "pattern_type": "stix",
    "valid_from": "2026-08-14T00:00:00Z",
    "confidence": 85,
@@ -25297,7 +25297,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '/kali-data/workspaces']",
+   "pattern": "[(file:name = 'workspaces' AND file:parent_directory_ref.path = '/kali-data') OR directory:path = '/kali-data/workspaces']",
    "pattern_type": "stix",
    "valid_from": "2026-08-14T00:00:00Z",
    "confidence": 60,
@@ -25852,7 +25852,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = 'internal/implant/llama/models/model.gguf']",
+   "pattern": "[(file:name = 'model.gguf' AND file:parent_directory_ref.path = 'internal/implant/llama/models') OR directory:path = 'internal/implant/llama/models/model.gguf']",
    "pattern_type": "stix",
    "valid_from": "2026-11-23T00:00:00Z",
    "confidence": 60,
@@ -26407,7 +26407,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '/.pentest-ai/install_id']",
+   "pattern": "[(file:name = 'install_id' AND file:parent_directory_ref.path = '/.pentest-ai') OR directory:path = '/.pentest-ai/install_id']",
    "pattern_type": "stix",
    "valid_from": "2026-11-16T00:00:00Z",
    "confidence": 60,
@@ -26444,7 +26444,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '/.pentest-ai/mcp-token']",
+   "pattern": "[(file:name = 'mcp-token' AND file:parent_directory_ref.path = '/.pentest-ai') OR directory:path = '/.pentest-ai/mcp-token']",
    "pattern_type": "stix",
    "valid_from": "2026-11-16T00:00:00Z",
    "confidence": 60,
@@ -26481,7 +26481,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '/.local/share/pentest-ai/findings.db']",
+   "pattern": "[(file:name = 'findings.db' AND file:parent_directory_ref.path = '/.local/share/pentest-ai') OR directory:path = '/.local/share/pentest-ai/findings.db']",
    "pattern_type": "stix",
    "valid_from": "2026-11-16T00:00:00Z",
    "confidence": 60,
@@ -27073,7 +27073,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '.cyber/mitm/mitmproxy-ca-cert.pem']",
+   "pattern": "[(file:name = 'mitmproxy-ca-cert.pem' AND file:parent_directory_ref.path = '.cyber/mitm') OR directory:path = '.cyber/mitm/mitmproxy-ca-cert.pem']",
    "pattern_type": "stix",
    "valid_from": "2026-11-25T00:00:00Z",
    "confidence": 60,
@@ -27147,7 +27147,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '.cyber/active/active.sqlite']",
+   "pattern": "[(file:name = 'active.sqlite' AND file:parent_directory_ref.path = '.cyber/active') OR directory:path = '.cyber/active/active.sqlite']",
    "pattern_type": "stix",
    "valid_from": "2026-11-25T00:00:00Z",
    "confidence": 60,
@@ -27184,7 +27184,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '.cyber/jev/decisions.jsonl']",
+   "pattern": "[(file:name = 'decisions.jsonl' AND file:parent_directory_ref.path = '.cyber/jev') OR directory:path = '.cyber/jev/decisions.jsonl']",
    "pattern_type": "stix",
    "valid_from": "2026-11-25T00:00:00Z",
    "confidence": 60,
@@ -27258,7 +27258,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '.cyber/cyber.yaml']",
+   "pattern": "[(file:name = 'cyber.yaml' AND file:parent_directory_ref.path = '.cyber') OR directory:path = '.cyber/cyber.yaml']",
    "pattern_type": "stix",
    "valid_from": "2026-11-25T00:00:00Z",
    "confidence": 60,
@@ -27776,7 +27776,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = 'sessions/c2_launch.env']",
+   "pattern": "[(file:name = 'c2_launch.env' AND file:parent_directory_ref.path = 'sessions') OR directory:path = 'sessions/c2_launch.env']",
    "pattern_type": "stix",
    "valid_from": "2026-11-25T00:00:00Z",
    "confidence": 85,
@@ -27813,7 +27813,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = 'sessions/key.aes']",
+   "pattern": "[(file:name = 'key.aes' AND file:parent_directory_ref.path = 'sessions') OR directory:path = 'sessions/key.aes']",
    "pattern_type": "stix",
    "valid_from": "2026-11-25T00:00:00Z",
    "confidence": 60,
@@ -27887,7 +27887,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '/tmp/.dbus']",
+   "pattern": "[(file:name = '.dbus' AND file:parent_directory_ref.path = '/tmp') OR directory:path = '/tmp/.dbus']",
    "pattern_type": "stix",
    "valid_from": "2026-11-25T00:00:00Z",
    "confidence": 60,
@@ -27924,7 +27924,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '/home/.lazyown']",
+   "pattern": "[(file:name = '.lazyown' AND file:parent_directory_ref.path = '/home') OR directory:path = '/home/.lazyown']",
    "pattern_type": "stix",
    "valid_from": "2026-11-25T00:00:00Z",
    "confidence": 60,
@@ -27998,7 +27998,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '/tmp/mks_msf_resource.rc']",
+   "pattern": "[(file:name = 'mks_msf_resource.rc' AND file:parent_directory_ref.path = '/tmp') OR directory:path = '/tmp/mks_msf_resource.rc']",
    "pattern_type": "stix",
    "valid_from": "2026-03-17T00:00:00Z",
    "confidence": 85,
@@ -28146,7 +28146,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '/etc/default/kali-server-mcp']",
+   "pattern": "[(file:name = 'kali-server-mcp' AND file:parent_directory_ref.path = '/etc/default') OR directory:path = '/etc/default/kali-server-mcp']",
    "pattern_type": "stix",
    "valid_from": "2026-10-20T00:00:00Z",
    "confidence": 85,
@@ -28405,7 +28405,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '/work/evidence/http_']",
+   "pattern": "[(file:name = 'http_' AND file:parent_directory_ref.path = '/work/evidence') OR directory:path = '/work/evidence/http_']",
    "pattern_type": "stix",
    "valid_from": "2026-11-25T00:00:00Z",
    "confidence": 60,
@@ -28701,7 +28701,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '.config/mitsu/credentials.json']",
+   "pattern": "[(file:name = 'credentials.json' AND file:parent_directory_ref.path = '.config/mitsu') OR directory:path = '.config/mitsu/credentials.json']",
    "pattern_type": "stix",
    "valid_from": "2026-11-20T00:00:00Z",
    "confidence": 60,
@@ -28738,7 +28738,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '.config/mitsu/mcp_servers.json']",
+   "pattern": "[(file:name = 'mcp_servers.json' AND file:parent_directory_ref.path = '.config/mitsu') OR directory:path = '.config/mitsu/mcp_servers.json']",
    "pattern_type": "stix",
    "valid_from": "2026-11-20T00:00:00Z",
    "confidence": 60,
@@ -29293,7 +29293,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '~/.burp-ai-agent/certs/mcp-keystore.p12']",
+   "pattern": "[(file:name = 'mcp-keystore.p12' AND file:parent_directory_ref.path = '~/.burp-ai-agent/certs') OR directory:path = '~/.burp-ai-agent/certs/mcp-keystore.p12']",
    "pattern_type": "stix",
    "valid_from": "2026-10-21T00:00:00Z",
    "confidence": 85,
@@ -29330,7 +29330,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '~/.burp-ai-agent/logs/ai-request-log.jsonl']",
+   "pattern": "[(file:name = 'ai-request-log.jsonl' AND file:parent_directory_ref.path = '~/.burp-ai-agent/logs') OR directory:path = '~/.burp-ai-agent/logs/ai-request-log.jsonl']",
    "pattern_type": "stix",
    "valid_from": "2026-10-21T00:00:00Z",
    "confidence": 85,
@@ -30218,7 +30218,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '.claude/raptor.env']",
+   "pattern": "[(file:name = 'raptor.env' AND file:parent_directory_ref.path = '.claude') OR directory:path = '.claude/raptor.env']",
    "pattern_type": "stix",
    "valid_from": "2026-11-25T00:00:00Z",
    "confidence": 85,
@@ -30255,7 +30255,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '.config/raptor/models.json']",
+   "pattern": "[(file:name = 'models.json' AND file:parent_directory_ref.path = '.config/raptor') OR directory:path = '.config/raptor/models.json']",
    "pattern_type": "stix",
    "valid_from": "2026-11-25T00:00:00Z",
    "confidence": 60,
@@ -31217,7 +31217,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '/tmp/nebula-process-']",
+   "pattern": "[(file:name = 'nebula-process-' AND file:parent_directory_ref.path = '/tmp') OR directory:path = '/tmp/nebula-process-']",
    "pattern_type": "stix",
    "valid_from": "2026-11-25T00:00:00Z",
    "confidence": 85,
@@ -31254,7 +31254,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '.local/share/nebula/v3']",
+   "pattern": "[(file:name = 'v3' AND file:parent_directory_ref.path = '.local/share/nebula') OR directory:path = '.local/share/nebula/v3']",
    "pattern_type": "stix",
    "valid_from": "2026-11-25T00:00:00Z",
    "confidence": 60,
@@ -31291,7 +31291,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = 'io.nebula.security']",
+   "pattern": "[(file:name = 'io.nebula.security') OR directory:path = 'io.nebula.security']",
    "pattern_type": "stix",
    "valid_from": "2026-11-25T00:00:00Z",
    "confidence": 60,
@@ -31328,7 +31328,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '/run/nebula']",
+   "pattern": "[(file:name = 'nebula' AND file:parent_directory_ref.path = '/run') OR directory:path = '/run/nebula']",
    "pattern_type": "stix",
    "valid_from": "2026-11-25T00:00:00Z",
    "confidence": 85,
@@ -31365,7 +31365,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '/etc/cron.d/nebula-public-ip']",
+   "pattern": "[(file:name = 'nebula-public-ip' AND file:parent_directory_ref.path = '/etc/cron.d') OR directory:path = '/etc/cron.d/nebula-public-ip']",
    "pattern_type": "stix",
    "valid_from": "2026-11-25T00:00:00Z",
    "confidence": 85,
@@ -31402,7 +31402,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '/usr/local/bin/nebula-terminal-entrypoint']",
+   "pattern": "[(file:name = 'nebula-terminal-entrypoint' AND file:parent_directory_ref.path = '/usr/local/bin') OR directory:path = '/usr/local/bin/nebula-terminal-entrypoint']",
    "pattern_type": "stix",
    "valid_from": "2026-11-25T00:00:00Z",
    "confidence": 85,
@@ -31439,7 +31439,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '/usr/local/share/nebula/security-tools.json']",
+   "pattern": "[(file:name = 'security-tools.json' AND file:parent_directory_ref.path = '/usr/local/share/nebula') OR directory:path = '/usr/local/share/nebula/security-tools.json']",
    "pattern_type": "stix",
    "valid_from": "2026-11-25T00:00:00Z",
    "confidence": 85,
@@ -31846,7 +31846,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '/.clearwing/sourcehunt/disclosures.db']",
+   "pattern": "[(file:name = 'disclosures.db' AND file:parent_directory_ref.path = '/.clearwing/sourcehunt') OR directory:path = '/.clearwing/sourcehunt/disclosures.db']",
    "pattern_type": "stix",
    "valid_from": "2026-11-24T00:00:00Z",
    "confidence": 60,
@@ -31920,7 +31920,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '/opt/tch-agent/tch-agent']",
+   "pattern": "[(file:name = 'tch-agent' AND file:parent_directory_ref.path = '/opt/tch-agent') OR directory:path = '/opt/tch-agent/tch-agent']",
    "pattern_type": "stix",
    "valid_from": "2026-10-09T00:00:00Z",
    "confidence": 85,
@@ -33252,7 +33252,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '/.dsh/.credentials.yaml']",
+   "pattern": "[(file:name = '.credentials.yaml' AND file:parent_directory_ref.path = '/.dsh') OR directory:path = '/.dsh/.credentials.yaml']",
    "pattern_type": "stix",
    "valid_from": "2026-09-11T00:00:00Z",
    "confidence": 60,
@@ -33881,7 +33881,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '/.cache/bbhunt/scope']",
+   "pattern": "[(file:name = 'scope' AND file:parent_directory_ref.path = '/.cache/bbhunt') OR directory:path = '/.cache/bbhunt/scope']",
    "pattern_type": "stix",
    "valid_from": "2026-11-12T00:00:00Z",
    "confidence": 60,
@@ -34436,7 +34436,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '/tmp/zero-engine']",
+   "pattern": "[(file:name = 'zero-engine' AND file:parent_directory_ref.path = '/tmp') OR directory:path = '/tmp/zero-engine']",
    "pattern_type": "stix",
    "valid_from": "2026-11-25T00:00:00Z",
    "confidence": 85,
@@ -34473,7 +34473,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '/.0/0.db']",
+   "pattern": "[(file:name = '0.db' AND file:parent_directory_ref.path = '/.0') OR directory:path = '/.0/0.db']",
    "pattern_type": "stix",
    "valid_from": "2026-11-25T00:00:00Z",
    "confidence": 60,
@@ -34510,7 +34510,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '/.0/access-token']",
+   "pattern": "[(file:name = 'access-token' AND file:parent_directory_ref.path = '/.0') OR directory:path = '/.0/access-token']",
    "pattern_type": "stix",
    "valid_from": "2026-11-25T00:00:00Z",
    "confidence": 60,
@@ -34547,7 +34547,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '/.0/bin/0security']",
+   "pattern": "[(file:name = '0security' AND file:parent_directory_ref.path = '/.0/bin') OR directory:path = '/.0/bin/0security']",
    "pattern_type": "stix",
    "valid_from": "2026-11-25T00:00:00Z",
    "confidence": 60,
@@ -34621,7 +34621,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = 'C:\\\\Windows\\\\Temp\\\\sage_remote_exec.txt']",
+   "pattern": "[(file:name = 'sage_remote_exec.txt' AND file:parent_directory_ref.path = 'C:\\\\Windows\\\\Temp') OR directory:path = 'C:\\\\Windows\\\\Temp\\\\sage_remote_exec.txt']",
    "pattern_type": "stix",
    "valid_from": "2026-11-23T00:00:00Z",
    "confidence": 85,
@@ -34658,7 +34658,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '/usr/local/bin/sage-entrypoint']",
+   "pattern": "[(file:name = 'sage-entrypoint' AND file:parent_directory_ref.path = '/usr/local/bin') OR directory:path = '/usr/local/bin/sage-entrypoint']",
    "pattern_type": "stix",
    "valid_from": "2026-11-23T00:00:00Z",
    "confidence": 85,
@@ -34695,7 +34695,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '/opt/bloodhound_mcp']",
+   "pattern": "[(file:name = 'bloodhound_mcp' AND file:parent_directory_ref.path = '/opt') OR directory:path = '/opt/bloodhound_mcp']",
    "pattern_type": "stix",
    "valid_from": "2026-11-23T00:00:00Z",
    "confidence": 60,
@@ -34917,7 +34917,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '~/.pentestcode/knowledge/global.json']",
+   "pattern": "[(file:name = 'global.json' AND file:parent_directory_ref.path = '~/.pentestcode/knowledge') OR directory:path = '~/.pentestcode/knowledge/global.json']",
    "pattern_type": "stix",
    "valid_from": "2026-11-05T00:00:00Z",
    "confidence": 85,
@@ -34954,7 +34954,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '~/.local/share/pentestcode/pentestcode.db']",
+   "pattern": "[(file:name = 'pentestcode.db' AND file:parent_directory_ref.path = '~/.local/share/pentestcode') OR directory:path = '~/.local/share/pentestcode/pentestcode.db']",
    "pattern_type": "stix",
    "valid_from": "2026-11-05T00:00:00Z",
    "confidence": 85,
@@ -34991,7 +34991,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '/tmp/pc.conf']",
+   "pattern": "[(file:name = 'pc.conf' AND file:parent_directory_ref.path = '/tmp') OR directory:path = '/tmp/pc.conf']",
    "pattern_type": "stix",
    "valid_from": "2026-11-05T00:00:00Z",
    "confidence": 60,
@@ -35494,7 +35494,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '/resources/current_action.txt']",
+   "pattern": "[(file:name = 'current_action.txt' AND file:parent_directory_ref.path = '/resources') OR directory:path = '/resources/current_action.txt']",
    "pattern_type": "stix",
    "valid_from": "2026-09-25T00:00:00Z",
    "confidence": 60,
@@ -35531,7 +35531,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '/resources/attacker_details.txt']",
+   "pattern": "[(file:name = 'attacker_details.txt' AND file:parent_directory_ref.path = '/resources') OR directory:path = '/resources/attacker_details.txt']",
    "pattern_type": "stix",
    "valid_from": "2026-09-25T00:00:00Z",
    "confidence": 60,
@@ -35827,7 +35827,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '~/.pentesterflow/logs/pentesterflow.log']",
+   "pattern": "[(file:name = 'pentesterflow.log' AND file:parent_directory_ref.path = '~/.pentesterflow/logs') OR directory:path = '~/.pentesterflow/logs/pentesterflow.log']",
    "pattern_type": "stix",
    "valid_from": "2026-08-31T00:00:00Z",
    "confidence": 85,
@@ -35864,7 +35864,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '/tmp/pentesterflow-update-']",
+   "pattern": "[(file:name = 'pentesterflow-update-' AND file:parent_directory_ref.path = '/tmp') OR directory:path = '/tmp/pentesterflow-update-']",
    "pattern_type": "stix",
    "valid_from": "2026-08-31T00:00:00Z",
    "confidence": 60,
@@ -36271,7 +36271,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '.pentest-agents/manifest.json']",
+   "pattern": "[(file:name = 'manifest.json' AND file:parent_directory_ref.path = '.pentest-agents') OR directory:path = '.pentest-agents/manifest.json']",
    "pattern_type": "stix",
    "valid_from": "2026-05-06T00:00:00Z",
    "confidence": 85,
@@ -36308,7 +36308,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '.config/pentest-agents/manifest.json']",
+   "pattern": "[(file:name = 'manifest.json' AND file:parent_directory_ref.path = '.config/pentest-agents') OR directory:path = '.config/pentest-agents/manifest.json']",
    "pattern_type": "stix",
    "valid_from": "2026-05-06T00:00:00Z",
    "confidence": 85,
@@ -36382,7 +36382,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '/tmp/camofox.pid']",
+   "pattern": "[(file:name = 'camofox.pid' AND file:parent_directory_ref.path = '/tmp') OR directory:path = '/tmp/camofox.pid']",
    "pattern_type": "stix",
    "valid_from": "2026-05-06T00:00:00Z",
    "confidence": 60,
@@ -36419,7 +36419,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '/tmp/camofox.log']",
+   "pattern": "[(file:name = 'camofox.log' AND file:parent_directory_ref.path = '/tmp') OR directory:path = '/tmp/camofox.log']",
    "pattern_type": "stix",
    "valid_from": "2026-05-06T00:00:00Z",
    "confidence": 60,
@@ -36493,7 +36493,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = 'toolchain/pi/bridge.mjs']",
+   "pattern": "[(file:name = 'bridge.mjs' AND file:parent_directory_ref.path = 'toolchain/pi') OR directory:path = 'toolchain/pi/bridge.mjs']",
    "pattern_type": "stix",
    "valid_from": "2026-10-14T00:00:00Z",
    "confidence": 60,
@@ -36530,7 +36530,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '/workspaces/cain']",
+   "pattern": "[(file:name = 'cain' AND file:parent_directory_ref.path = '/workspaces') OR directory:path = '/workspaces/cain']",
    "pattern_type": "stix",
    "valid_from": "2026-10-14T00:00:00Z",
    "confidence": 60,
@@ -36937,7 +36937,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '/opt/KaliGPT/agents/utils/api.config.json']",
+   "pattern": "[(file:name = 'api.config.json' AND file:parent_directory_ref.path = '/opt/KaliGPT/agents/utils') OR directory:path = '/opt/KaliGPT/agents/utils/api.config.json']",
    "pattern_type": "stix",
    "valid_from": "2026-11-25T00:00:00Z",
    "confidence": 85,
@@ -36974,7 +36974,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '/opt/KaliGPT/OpenSearchAPI/app.py']",
+   "pattern": "[(file:name = 'app.py' AND file:parent_directory_ref.path = '/opt/KaliGPT/OpenSearchAPI') OR directory:path = '/opt/KaliGPT/OpenSearchAPI/app.py']",
    "pattern_type": "stix",
    "valid_from": "2026-11-25T00:00:00Z",
    "confidence": 85,
@@ -37011,7 +37011,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '/usr/local/bin/kaligpt']",
+   "pattern": "[(file:name = 'kaligpt' AND file:parent_directory_ref.path = '/usr/local/bin') OR directory:path = '/usr/local/bin/kaligpt']",
    "pattern_type": "stix",
    "valid_from": "2026-11-25T00:00:00Z",
    "confidence": 85,
@@ -37048,7 +37048,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '/usr/local/bin/opensearchapi']",
+   "pattern": "[(file:name = 'opensearchapi' AND file:parent_directory_ref.path = '/usr/local/bin') OR directory:path = '/usr/local/bin/opensearchapi']",
    "pattern_type": "stix",
    "valid_from": "2026-11-25T00:00:00Z",
    "confidence": 60,
@@ -37085,7 +37085,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '/data/data/com.termux/files/usr/share/KaliGPT']",
+   "pattern": "[(file:name = 'KaliGPT' AND file:parent_directory_ref.path = '/data/data/com.termux/files/usr/share') OR directory:path = '/data/data/com.termux/files/usr/share/KaliGPT']",
    "pattern_type": "stix",
    "valid_from": "2026-11-25T00:00:00Z",
    "confidence": 60,
@@ -37307,7 +37307,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '/.pensar/runtime/runs.sqlite']",
+   "pattern": "[(file:name = 'runs.sqlite' AND file:parent_directory_ref.path = '/.pensar/runtime') OR directory:path = '/.pensar/runtime/runs.sqlite']",
    "pattern_type": "stix",
    "valid_from": "2026-11-25T00:00:00Z",
    "confidence": 60,
@@ -37344,7 +37344,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = 'callback-listeners/listener-']",
+   "pattern": "[(file:name = 'listener-' AND file:parent_directory_ref.path = 'callback-listeners') OR directory:path = 'callback-listeners/listener-']",
    "pattern_type": "stix",
    "valid_from": "2026-11-25T00:00:00Z",
    "confidence": 60,
@@ -37381,7 +37381,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '/tmp/apex_payload_']",
+   "pattern": "[(file:name = 'apex_payload_' AND file:parent_directory_ref.path = '/tmp') OR directory:path = '/tmp/apex_payload_']",
    "pattern_type": "stix",
    "valid_from": "2026-11-25T00:00:00Z",
    "confidence": 60,
@@ -37603,7 +37603,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '/tmp/guardian_ffuf_wordlist.txt']",
+   "pattern": "[(file:name = 'guardian_ffuf_wordlist.txt' AND file:parent_directory_ref.path = '/tmp') OR directory:path = '/tmp/guardian_ffuf_wordlist.txt']",
    "pattern_type": "stix",
    "valid_from": "2026-06-28T00:00:00Z",
    "confidence": 85,
@@ -37640,7 +37640,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '~/.guardian/kb/kb.sqlite3']",
+   "pattern": "[(file:name = 'kb.sqlite3' AND file:parent_directory_ref.path = '~/.guardian/kb') OR directory:path = '~/.guardian/kb/kb.sqlite3']",
    "pattern_type": "stix",
    "valid_from": "2026-06-28T00:00:00Z",
    "confidence": 60,
@@ -37677,7 +37677,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '~/.guardian/ranker.pkl']",
+   "pattern": "[(file:name = 'ranker.pkl' AND file:parent_directory_ref.path = '~/.guardian') OR directory:path = '~/.guardian/ranker.pkl']",
    "pattern_type": "stix",
    "valid_from": "2026-06-28T00:00:00Z",
    "confidence": 60,
@@ -38095,7 +38095,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '/.cybermes/bin/cybermes-mcp-v']",
+   "pattern": "[(file:name = 'cybermes-mcp-v' AND file:parent_directory_ref.path = '/.cybermes/bin') OR directory:path = '/.cybermes/bin/cybermes-mcp-v']",
    "pattern_type": "stix",
    "valid_from": "2026-11-16T00:00:00Z",
    "confidence": 85,
@@ -38354,7 +38354,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = 'logs/supervisor_session_']",
+   "pattern": "[(file:name = 'supervisor_session_' AND file:parent_directory_ref.path = 'logs') OR directory:path = 'logs/supervisor_session_']",
    "pattern_type": "stix",
    "valid_from": "2025-12-31T00:00:00Z",
    "confidence": 60,
@@ -38391,7 +38391,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = 'codex-logs-backup']",
+   "pattern": "[(file:name = 'codex-logs-backup') OR directory:path = 'codex-logs-backup']",
    "pattern_type": "stix",
    "valid_from": "2025-12-31T00:00:00Z",
    "confidence": 60,
@@ -38613,7 +38613,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '/app/trinity/ARTEMIS']",
+   "pattern": "[(file:name = 'ARTEMIS' AND file:parent_directory_ref.path = '/app/trinity') OR directory:path = '/app/trinity/ARTEMIS']",
    "pattern_type": "stix",
    "valid_from": "2025-12-31T00:00:00Z",
    "confidence": 60,
@@ -38835,7 +38835,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '/ctf-workspace-']",
+   "pattern": "[(file:name = 'ctf-workspace-' AND file:parent_directory_ref.path = '') OR directory:path = '/ctf-workspace-']",
    "pattern_type": "stix",
    "valid_from": "2026-03-29T00:00:00Z",
    "confidence": 60,
@@ -38872,7 +38872,7 @@
    "indicator_types": [
     "anomalous-activity"
    ],
-   "pattern": "[directory:path = '/logs/trace-']",
+   "pattern": "[(file:name = 'trace-' AND file:parent_directory_ref.path = '/logs') OR directory:path = '/logs/trace-']",
    "pattern_type": "stix",
    "valid_from": "2026-03-29T00:00:00Z",
    "confidence": 30,
@@ -39427,7 +39427,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '/osint_users.txt']",
+   "pattern": "[(file:name = 'osint_users.txt' AND file:parent_directory_ref.path = '') OR directory:path = '/osint_users.txt']",
    "pattern_type": "stix",
    "valid_from": "2026-10-24T00:00:00Z",
    "confidence": 60,
@@ -39612,7 +39612,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '~/.deadend/reusable_credentials.json']",
+   "pattern": "[(file:name = 'reusable_credentials.json' AND file:parent_directory_ref.path = '~/.deadend') OR directory:path = '~/.deadend/reusable_credentials.json']",
    "pattern_type": "stix",
    "valid_from": "2026-08-07T00:00:00Z",
    "confidence": 85,
@@ -39649,7 +39649,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '~/.cache/deadend/memory/reusable_credentials.json']",
+   "pattern": "[(file:name = 'reusable_credentials.json' AND file:parent_directory_ref.path = '~/.cache/deadend/memory') OR directory:path = '~/.cache/deadend/memory/reusable_credentials.json']",
    "pattern_type": "stix",
    "valid_from": "2026-04-11T00:00:00Z",
    "confidence": 60,
@@ -39723,7 +39723,7 @@
    "indicator_types": [
     "anomalous-activity"
    ],
-   "pattern": "[directory:path = '~/.deadend/config.json']",
+   "pattern": "[(file:name = 'config.json' AND file:parent_directory_ref.path = '~/.deadend') OR directory:path = '~/.deadend/config.json']",
    "pattern_type": "stix",
    "valid_from": "2026-08-07T00:00:00Z",
    "confidence": 30,
@@ -39760,7 +39760,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '/tmp/ares_shadowcred_']",
+   "pattern": "[(file:name = 'ares_shadowcred_' AND file:parent_directory_ref.path = '/tmp') OR directory:path = '/tmp/ares_shadowcred_']",
    "pattern_type": "stix",
    "valid_from": "2026-10-28T00:00:00Z",
    "confidence": 85,
@@ -39908,7 +39908,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '/tmp/ares_relay_']",
+   "pattern": "[(file:name = 'ares_relay_' AND file:parent_directory_ref.path = '/tmp') OR directory:path = '/tmp/ares_relay_']",
    "pattern_type": "stix",
    "valid_from": "2026-10-28T00:00:00Z",
    "confidence": 60,
@@ -40130,7 +40130,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '~/.pentest-ai/findings.db']",
+   "pattern": "[(file:name = 'findings.db' AND file:parent_directory_ref.path = '~/.pentest-ai') OR directory:path = '~/.pentest-ai/findings.db']",
    "pattern_type": "stix",
    "valid_from": "2026-08-16T00:00:00Z",
    "confidence": 60,
@@ -41018,7 +41018,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '/tmp/clpz_tar']",
+   "pattern": "[(file:name = 'clpz_tar' AND file:parent_directory_ref.path = '/tmp') OR directory:path = '/tmp/clpz_tar']",
    "pattern_type": "stix",
    "valid_from": "2026-12-09T00:00:00Z",
    "confidence": 85,
@@ -42036,7 +42036,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '/tmp/art_out']",
+   "pattern": "[(file:name = 'art_out' AND file:parent_directory_ref.path = '/tmp') OR directory:path = '/tmp/art_out']",
    "pattern_type": "stix",
    "valid_from": "2026-09-16T00:00:00Z",
    "confidence": 85,
@@ -42073,7 +42073,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '/tmp/art_read']",
+   "pattern": "[(file:name = 'art_read' AND file:parent_directory_ref.path = '/tmp') OR directory:path = '/tmp/art_read']",
    "pattern_type": "stix",
    "valid_from": "2026-09-16T00:00:00Z",
    "confidence": 85,
@@ -42147,7 +42147,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '/tmp/dvwa_art_cookies.txt']",
+   "pattern": "[(file:name = 'dvwa_art_cookies.txt' AND file:parent_directory_ref.path = '/tmp') OR directory:path = '/tmp/dvwa_art_cookies.txt']",
    "pattern_type": "stix",
    "valid_from": "2026-09-16T00:00:00Z",
    "confidence": 85,
@@ -42295,7 +42295,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '.mergen/firewall-audit.jsonl']",
+   "pattern": "[(file:name = 'firewall-audit.jsonl' AND file:parent_directory_ref.path = '.mergen') OR directory:path = '.mergen/firewall-audit.jsonl']",
    "pattern_type": "stix",
    "valid_from": "2026-09-21T00:00:00Z",
    "confidence": 85,
@@ -42369,7 +42369,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '/.mergen/bin/mergen']",
+   "pattern": "[(file:name = 'mergen' AND file:parent_directory_ref.path = '/.mergen/bin') OR directory:path = '/.mergen/bin/mergen']",
    "pattern_type": "stix",
    "valid_from": "2026-09-21T00:00:00Z",
    "confidence": 85,
@@ -43590,7 +43590,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[directory:path = '/etc/sudoers.d/zz-clpz']",
+   "pattern": "[(file:name = 'zz-clpz' AND file:parent_directory_ref.path = '/etc/sudoers.d') OR directory:path = '/etc/sudoers.d/zz-clpz']",
    "pattern_type": "stix",
    "valid_from": "2026-12-23T00:00:00Z",
    "confidence": 85,
