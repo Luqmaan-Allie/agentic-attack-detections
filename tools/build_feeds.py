@@ -591,6 +591,22 @@ def stix_like_escape(value):
     return stix_escape(value).replace("%", "\\%").replace("_", "\\_")
 
 
+def stix_file_path(value):
+    """A folder keeps directory:path. Any other path also names the file, because file_path rows
+    include files such as /etc/legal and a directory pattern never matches a file object."""
+    escaped = stix_escape(value)
+    if value.endswith(("/", "\\")):
+        return f"[directory:path = '{escaped}']"
+    if "\\" in value and "/" not in value:
+        parent, name = value.rsplit("\\", 1)
+    elif "/" in value:
+        parent, name = value.rsplit("/", 1)
+    else:
+        return f"[(file:name = '{escaped}') OR directory:path = '{escaped}']"
+    return (f"[(file:name = '{stix_escape(name)}' AND file:parent_directory_ref.path = '{stix_escape(parent)}') "
+            f"OR directory:path = '{escaped}']")
+
+
 def stix_pattern(r):
     v = stix_escape(r["value"])
     like = stix_like_escape(r["value"])
@@ -602,7 +618,7 @@ def stix_pattern(r):
         "sha256": f"[file:hashes.'SHA-256' = '{v}']",
         "md5": f"[file:hashes.MD5 = '{v.lower()}']",
         "file_name": f"[file:name LIKE '{like}%']",
-        "file_path": f"[directory:path = '{v}']",
+        "file_path": stix_file_path(r["value"]),
         "uri_string": f"[url:value LIKE '%{like}%']",
         "url": f"[url:value = '{v}']",
         "account_name": f"[user-account:account_login LIKE '%{like}%']",
