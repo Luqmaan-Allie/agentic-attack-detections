@@ -1,0 +1,3 @@
+# Cluster Admin Role Bound at Run Time
+# Sigma id 3fa43a46-e3b1-56f6-8074-7db3f0c3b88e, pipeline splunk_windows
+verb="create" objectRef.resource IN ("clusterrolebindings", "rolebindings") requestObject.roleRef.name IN ("cluster-admin", "admin", "edit") NOT (user.username IN ("system:serviceaccount:kube-system:*", "system:apiserver"))

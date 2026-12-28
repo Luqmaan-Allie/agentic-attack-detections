@@ -1,0 +1,38 @@
+title: Privileged or Host Namespace Pod Created
+id: c3e1069a-dfcb-5195-8a90-466a38a31c47
+status: experimental
+description: |
+    A pod is created that is privileged, shares the host PID or network namespace, or mounts a
+    path from the node. Any one of these is a route off the pod and onto the node, where the
+    kubelet credentials and every other pod's secrets live. Controllers that create pods from a
+    workload template are filtered out, so this is a client asking for a node-level container
+    directly, as an operator does to break out of a stolen service account.
+references:
+    - https://attack.mitre.org/techniques/T1610/
+    - https://attack.mitre.org/techniques/T1611/
+author: ThreatDefence
+date: 2026-12-28
+tags:
+    - attack.privilege-escalation
+    - attack.t1610
+    - attack.t1611
+logsource:
+    product: kubernetes
+    service: audit
+detection:
+    selection:
+        verb: 'create'
+        objectRef.resource: 'pods'
+    danger:
+        - requestObject.spec.hostPID: true
+        - requestObject.spec.hostNetwork: true
+        - requestObject.spec.containers.securityContext.privileged: true
+        - requestObject.spec.volumes.hostPath.path|contains: '/'
+    filter_controllers:
+        user.username|startswith: 'system:node:'
+    filter_sa_controllers:
+        user.username|startswith: 'system:serviceaccount:kube-system:'
+    condition: selection and danger and not 1 of filter_*
+falsepositives:
+    - Node and monitoring agents (logging, CNI, CSI) deployed as privileged pods. Baseline the workloads that are allowed host access
+level: medium

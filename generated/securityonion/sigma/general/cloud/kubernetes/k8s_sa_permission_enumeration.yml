@@ -1,0 +1,29 @@
+title: Service Account Enumerates Its Own Kubernetes Permissions
+id: 48ce8628-c4e4-5378-8a36-04caa0e56db6
+status: experimental
+description: |
+    A service account asks the API server for the full list of what it is allowed to do
+    (SelfSubjectRulesReview, the call behind `kubectl auth can-i --list`). A workload rarely
+    needs its whole permission set at once; an operator who has just stolen a mounted token
+    runs this first to see what the token is worth. Individual can-i checks
+    (SelfSubjectAccessReview), which CI and controllers make constantly, are not matched.
+references:
+    - https://attack.mitre.org/techniques/T1613/
+    - https://kubernetes.io/docs/reference/access-authn-authz/authorization/#checking-api-access
+author: ThreatDefence
+date: 2026-12-28
+tags:
+    - attack.discovery
+    - attack.t1613
+logsource:
+    product: kubernetes
+    service: audit
+detection:
+    selection:
+        verb: 'create'
+        objectRef.resource: 'selfsubjectrulesreviews'
+        user.username|startswith: 'system:serviceaccount:'
+    condition: selection
+falsepositives:
+    - Access-review and least-privilege tooling that enumerates a service account's rights on purpose. Baseline which accounts do this
+level: low
