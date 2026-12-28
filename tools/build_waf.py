@@ -50,6 +50,9 @@ def load():
                 assert not bad, f"{g['id']}: nocase values must be lowercase: {bad}"
             if m.get("op") == "starts_with":
                 assert not m.get("nocase"), f"{g['id']}: starts_with is case-sensitive on Cloudflare"
+            if m.get("boundary"):
+                assert m["field"] == "user_agent" and m.get("op") == "contains", \
+                    f"{g['id']}: boundary is only supported on a contains match of the user agent"
     return spec
 
 
@@ -83,6 +86,11 @@ def dump_json(obj):
     return json.dumps(obj, indent=2, ensure_ascii=False) + "\n"
 
 
+# Characters that may come before a boundary value on Cloudflare, which has no regex below Business. The value
+# may also start the user agent. AWS WAF and Azure WAF use a regular expression and accept any such character.
+CF_BOUNDARY_SEPARATORS = " (;/"
+
+
 def uri_variants(v):
     """The value plus its percent-encoded form, for platforms that cannot URL-decode before matching."""
     enc = quote(v, safe="/-_.~=&?%")
@@ -114,6 +122,12 @@ def cf_terms(m):
     if op == "starts_with":
         return [f"starts_with({field}, {cf_str(v)})" for v in values]
     lhs = f"lower({field})" if nc else field
+    if m.get("boundary"):
+        terms = []
+        for v in values:
+            terms.append(f"starts_with({lhs}, {cf_str(v)})")
+            terms += [f"{lhs} contains {cf_str(sep + v)}" for sep in CF_BOUNDARY_SEPARATORS]
+        return terms
     return [f"{lhs} contains {cf_str(v)}" for v in values]
 
 
@@ -209,7 +223,12 @@ def aws_statements(m):
     if f == "ip":
         return [{"IPSetReferenceStatement": {"ARN": IPV4_ARN}}, {"IPSetReferenceStatement": {"ARN": IPV6_ARN}}]
     values = [v for v in m["values"] if not (f == "uri" and "%" in v)]  # URL_DECODE makes encoded variants redundant
-    alts = [("^" if m.get("op") == "starts_with" else "") + rx_escape(v.lower() if f == "header_name" else v) for v in values]
+    if m.get("boundary"):
+        # Top-level alternation only, so the start of the string and a leading non-alphanumeric character are two
+        # alternatives per value.
+        alts = [alt for v in values for alt in ("^" + rx_escape(v), "[^a-z0-9]" + rx_escape(v))]
+    else:
+        alts = [("^" if m.get("op") == "starts_with" else "") + rx_escape(v.lower() if f == "header_name" else v) for v in values]
     # Header names are not anchored: the AWS documentation does not say whether keys are matched one by one or as one
     # joined string, and an unanchored name matches either way.
     tt = []
@@ -393,6 +412,11 @@ def az_conditions(m, ips, frontdoor):
     var, sel = {"user_agent": ("RequestHeaders", "User-Agent"), "authorization": ("RequestHeaders", "Authorization"),
                 "uri": ("RequestUri", None), "body": ("RequestBody", None)}[f]
     tf = (["UrlDecode"] if f == "uri" else []) + (["Lowercase"] if m.get("nocase") else [])
+    if m.get("boundary"):
+        rx = ["(^|[^a-z0-9])" + rx_escape(v) for v in m["values"]]
+        for part in chunks(rx, AZ_VALUES_MAX, size=lambda _: 1, sep=0):
+            yield (var, sel, regex, part, tf)
+        return
     op = "BeginsWith" if m.get("op") == "starts_with" else "Contains"
     # Application Gateway on CRS 3.1 and older rejects spaces and quotes in match values, so those become regular
     # expressions there. Front Door accepts them, and allows only 5 regex rules per policy, so it keeps plain values.

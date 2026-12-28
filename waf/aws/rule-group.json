@@ -12,7 +12,7 @@
           "Statements": [
             {
               "RegexMatchStatement": {
-                "RegexString": "artex-readonly/|artex-pentest/|artex-audit/|artex-verify/|artex-spawn/|artex-enrich/|artex-worker/|artex-i21861-canary|artex-canary-|artex-authorized-pentest|mozilla/5\\.0 artex|mozilla/5\\.0 \\(artex\\)",
+                "RegexString": "^artex-readonly/|[^a-z0-9]artex-readonly/|^artex-pentest/|[^a-z0-9]artex-pentest/|^artex-audit/|[^a-z0-9]artex-audit/|^artex-verify/|[^a-z0-9]artex-verify/|^artex-spawn/|[^a-z0-9]artex-spawn/",
                 "FieldToMatch": {
                   "SingleHeader": {
                     "Name": "user-agent"
@@ -28,7 +28,39 @@
             },
             {
               "RegexMatchStatement": {
-                "RegexString": "scopeweaver|spa-api-recon|\\(artex-recon|antifox-enrich/|hexstrike-http-framework/|hexstrike-browseragent/|cyberstrikeai-webshell/",
+                "RegexString": "^artex-enrich/|[^a-z0-9]artex-enrich/|^artex-worker/|[^a-z0-9]artex-worker/|^artex-i21861-canary|[^a-z0-9]artex-i21861-canary|^artex-canary-|[^a-z0-9]artex-canary-|^artex-authorized-pentest",
+                "FieldToMatch": {
+                  "SingleHeader": {
+                    "Name": "user-agent"
+                  }
+                },
+                "TextTransformations": [
+                  {
+                    "Priority": 0,
+                    "Type": "LOWERCASE"
+                  }
+                ]
+              }
+            },
+            {
+              "RegexMatchStatement": {
+                "RegexString": "[^a-z0-9]artex-authorized-pentest",
+                "FieldToMatch": {
+                  "SingleHeader": {
+                    "Name": "user-agent"
+                  }
+                },
+                "TextTransformations": [
+                  {
+                    "Priority": 0,
+                    "Type": "LOWERCASE"
+                  }
+                ]
+              }
+            },
+            {
+              "RegexMatchStatement": {
+                "RegexString": "mozilla/5\\.0 artex|mozilla/5\\.0 \\(artex\\)|scopeweaver|spa-api-recon|\\(artex-recon|antifox-enrich/|hexstrike-http-framework/|hexstrike-browseragent/|cyberstrikeai-webshell/",
                 "FieldToMatch": {
                   "SingleHeader": {
                     "Name": "user-agent"
