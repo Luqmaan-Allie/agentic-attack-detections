@@ -339,7 +339,7 @@ resource "aws_wafv2_rule_group" "td_agentic_attack" {
       or_statement {
         statement {
           regex_match_statement {
-            regex_string = "artex-readonly/|artex-pentest/|artex-audit/|artex-verify/|artex-spawn/|artex-enrich/|artex-worker/|artex-i21861-canary|artex-canary-|artex-authorized-pentest|mozilla/5\\.0 artex|mozilla/5\\.0 \\(artex\\)"
+            regex_string = "^artex-readonly/|[^a-z0-9]artex-readonly/|^artex-pentest/|[^a-z0-9]artex-pentest/|^artex-audit/|[^a-z0-9]artex-audit/|^artex-verify/|[^a-z0-9]artex-verify/|^artex-spawn/|[^a-z0-9]artex-spawn/"
             field_to_match {
               single_header {
                 name = "user-agent"
@@ -353,7 +353,35 @@ resource "aws_wafv2_rule_group" "td_agentic_attack" {
         }
         statement {
           regex_match_statement {
-            regex_string = "scopeweaver|spa-api-recon|\\(artex-recon|antifox-enrich/|hexstrike-http-framework/|hexstrike-browseragent/|cyberstrikeai-webshell/"
+            regex_string = "^artex-enrich/|[^a-z0-9]artex-enrich/|^artex-worker/|[^a-z0-9]artex-worker/|^artex-i21861-canary|[^a-z0-9]artex-i21861-canary|^artex-canary-|[^a-z0-9]artex-canary-|^artex-authorized-pentest"
+            field_to_match {
+              single_header {
+                name = "user-agent"
+              }
+            }
+            text_transformation {
+              priority = 0
+              type     = "LOWERCASE"
+            }
+          }
+        }
+        statement {
+          regex_match_statement {
+            regex_string = "[^a-z0-9]artex-authorized-pentest"
+            field_to_match {
+              single_header {
+                name = "user-agent"
+              }
+            }
+            text_transformation {
+              priority = 0
+              type     = "LOWERCASE"
+            }
+          }
+        }
+        statement {
+          regex_match_statement {
+            regex_string = "mozilla/5\\.0 artex|mozilla/5\\.0 \\(artex\\)|scopeweaver|spa-api-recon|\\(artex-recon|antifox-enrich/|hexstrike-http-framework/|hexstrike-browseragent/|cyberstrikeai-webshell/"
             field_to_match {
               single_header {
                 name = "user-agent"
