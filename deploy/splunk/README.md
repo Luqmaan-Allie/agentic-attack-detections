@@ -23,10 +23,11 @@ Download `agentic-attack-detections-splunk.tgz` from the [latest release](https:
 | `aad_azure_signin`, `aad_azure_audit`, `aad_azure_activity` | Entra ID sign-ins and audit log, Azure activity log | the Microsoft add-on sourcetypes |
 | `aad_azure_keyvault`, `aad_azure_storage` | Azure Key Vault audit log, Azure Storage resource logs | `azure:keyvault`, `azure:storage`, or Event Hub (`mscs:azure:eventhub`) by `category` |
 | `aad_okta` | Okta system log | `sourcetype=OktaIM2:log` |
+| `aad_kubernetes_audit` | Kubernetes API server audit log | `sourcetype=kube:apiserver-audit`, or `sourcetype=_json source=kubernetes` |
 
 ## Searches
 
-- Every Sigma rule in the repository, converted to SPL on CIM field names: `process`, `process_path`, `parent_process_path`, `file_path`, `image`, `registry_path`, `registry_value_data`, `query`, `url`, `url_domain`, `uri_path`, `uri_query`, `http_method`, `http_referrer`, `http_user_agent` and `status`. Cloud rules keep the JSON field names the AWS, Microsoft and Okta add-ons extract.
+- Every Sigma rule in the repository, converted to SPL on CIM field names: `process`, `process_path`, `parent_process_path`, `file_path`, `image`, `registry_path`, `registry_value_data`, `query`, `url`, `url_domain`, `uri_path`, `uri_query`, `http_method`, `http_referrer`, `http_user_agent` and `status`. Cloud rules keep the JSON field names the AWS, Microsoft and Okta add-ons extract, and Kubernetes audit rules the names Splunk gives the raw JSON.
 - Eight hand-written searches from the ARTEX folder that no Sigma rule can express: the ARTEX user agent in any sourcetype, the fixed-rhythm spray, the spray that ends in a sign-in, the user agent family burst, the Cognito sign-up burst, a service principal assigning a role to itself, bulk Key Vault secret reads and the ARTEX indicator sweep over 30 days.
 - Indicator searches for reported addresses, domains (and their subdomains), file hashes and user agents, matched against lookups built from `iocs/indicators.csv`. Indicators past their review date are skipped. So are low-confidence ones, mostly mainstream model APIs such as `api.openai.com`, `api.anthropic.com`, `openrouter.ai` and Bedrock, which match on every machine where AI tools are allowed. To include them, set `aad_indicator_confidence` to `search *`.
 

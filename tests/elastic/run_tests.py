@@ -176,7 +176,9 @@ def correlation_events(rules, run, stamp):
                 name = counted_parameter(rule["query"])
                 event_i[f"requestParameters.{name}"] = f"aad-{run}-value-{i}"
             doc = ecs_event(event_i, fields, base.logsource.category, f"{run}-corr-{rule['rule_id']}-{i}", stamp)
-            put(doc, group, "198.51.100.7" if group.endswith(".ip") else f"aad-{run}-group")
+            # A group field the base query tests by its start, such as system:serviceaccount:, keeps the value it matches on.
+            matched = doc.get(group) if f"starts_with({group}," in rule["query"] else None
+            put(doc, group, "198.51.100.7" if group.endswith(".ip") else f"{matched or 'aad'}-{run}-group")
             if counted and counted.group(1) != "counted_request_parameter":
                 put(doc, counted.group(1), f"aad-{run}-value-{i}")
             docs.append(doc)

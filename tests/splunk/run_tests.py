@@ -49,7 +49,7 @@ SOURCETYPE = {"process_creation": "aad:test:process", "file_event": "aad:test:fi
               ("aws", "cloudtrail"): "aws:cloudtrail", ("azure", "signinlogs"): "azure:aad:signin",
               ("azure", "auditlogs"): "azure:aad:audit", ("azure", "activitylogs"): "azure:monitor:activity",
               ("azure", "keyvault"): "azure:keyvault", ("azure", "storage"): "azure:storage",
-              ("okta", "okta"): "OktaIM2:log"}
+              ("okta", "okta"): "OktaIM2:log", ("kubernetes", "audit"): "kube:apiserver-audit"}
 failures = []
 
 
@@ -164,12 +164,16 @@ def near_miss(event):
     return {k: re.sub(r"[A-Za-z0-9]", "x", v) if v else "benign" for k, v in event.items()}
 
 
-def cim(event, category):
-    fields = build_splunk.CIM_FIELDS.get(category, {})
+def cim(event, key):
+    """The event under Splunk's field names. A name{} part becomes a JSON list, which is how Splunk makes that name."""
+    fields = build_splunk.CIM_FIELDS.get(key, {})
     out = {}
     for k, v in event.items():
         if fields.get(k) == "_raw":
             out["request_headers"] = v
+        elif "{}." in fields.get(k, k):
+            name, _, rest = fields[k].partition("{}.")
+            out[name] = [{rest: v}]
         else:
             out[fields.get(k, k)] = v
     return out
@@ -273,7 +277,7 @@ def main():
             fail(f"{name}: no matching test event could be made")
         for i, (cname, expected, ev) in enumerate(cases):
             case = f"{run}-{rule.id}-{i}"
-            body = dict(cim(ev, ls.category), aad_case=case)
+            body = dict(cim(ev, key), aad_case=case)
             events.append({"time": now, "index": "aad_test", "sourcetype": SOURCETYPE[key], "host": "test-host", "event": body})
             plan.append((name, case, cname, expected))
 

@@ -27,6 +27,8 @@ AI agent behaviors - Burst of EC2 DryRun Calls From One Identity,discovery
 AI agent behaviors - DNS Query for AI Hulud Infrastructure,command-and-control
 AI agent behaviors - Local Model Server Started,impact resource-development
 AI agent behaviors - Model Weights Written to Disk,command-and-control resource-development
+AI agent behaviors - One Identity Forbidden Across Many Kubernetes Resources,discovery
+AI agent behaviors - Service Account Reads Secrets Across Several Namespaces,credential-access
 ARIA-X - Agent User Agent in Web Logs,initial-access reconnaissance
 ARIA-X - Agent User Agent or Console API Use in Proxy Logs,command-and-control reconnaissance
 "ARIA-X - Database, Run Evidence or Working Folders",reconnaissance resource-development
@@ -185,6 +187,7 @@ General intrusion - Azure Diagnostic Setting Deleted,defense-impairment
 General intrusion - Cloud Metadata or Loopback Address in a Request Parameter,credential-access initial-access
 "General intrusion - CloudTrail, CloudWatch Logs or GuardDuty Tampered With",defense-impairment
 General intrusion - CloudWatch Logs Searched for Secrets,credential-access
+General intrusion - Cluster Admin Role Bound at Run Time,privilege-escalation
 General intrusion - Credential Added to an Entra ID Application,persistence
 General intrusion - DNS Query for an Out-of-Band Testing Domain,initial-access
 General intrusion - DNS Query to Request Collection or DNS Callback Services,command-and-control exfiltration
@@ -206,6 +209,8 @@ General intrusion - One Application Identity Refused on Several Key Vaults,disco
 General intrusion - Organization Cross-Account Admin Role Assumed or Attempted,lateral-movement privilege-escalation
 General intrusion - PHP File Executed From an Uploads Folder,persistence
 General intrusion - Password Spray Against Many Entra ID Accounts From One Address,credential-access
+General intrusion - Pod Exec or Attach by a Service Account,execution
+General intrusion - Privileged or Host Namespace Pod Created,execution privilege-escalation
 General intrusion - Process Started From Memory or Posing as a Kernel Worker on Linux,stealth
 "General intrusion - RDS Snapshot Restored, Shared or Database Made Public",collection defense-impairment
 General intrusion - Remote tasklist Fan-Out From One Host,discovery
@@ -219,6 +224,8 @@ General intrusion - SSM Command Labelled as a Pentest or With an Iteration Numbe
 General intrusion - SSM Command or Session Started With a Key or Instance Role,execution
 General intrusion - SSM Parameter Store Harvest With an IAM User Key,credential-access
 General intrusion - Secrets Manager Harvest,credential-access
+General intrusion - Service Account Enumerates Its Own Kubernetes Permissions,discovery
+General intrusion - Service Account Mints a Token for Another Account,credential-access
 General intrusion - Session or Sign-in Token Minted From a Key,lateral-movement
 "General intrusion - Snapshot, Volume, Image or Table Export With a Key or Instance Role",exfiltration
 General intrusion - Storage Account Keys or SAS Listed by an Application Identity,credential-access

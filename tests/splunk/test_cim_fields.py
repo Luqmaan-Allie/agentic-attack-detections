@@ -41,5 +41,15 @@ class FileImageField(unittest.TestCase):
         self.assertNotIn("Image IN (", search)
 
 
+class KubernetesAudit(unittest.TestCase):
+    def test_list_fields_carry_the_splunk_braces(self):
+        # Splunk names a field inside a JSON list containers{}.x, so a search on containers.x finds nothing.
+        searches = {name: settings["search"] for _, name, settings in build_splunk.sigma_searches()}
+        search = searches["General intrusion - Privileged or Host Namespace Pod Created"]
+        self.assertIn("`aad_kubernetes_audit`", search)
+        self.assertIn("requestObject.spec.containers{}.securityContext.privileged", search)
+        self.assertIn("requestObject.spec.volumes{}.hostPath.path", search)
+
+
 if __name__ == "__main__":
     unittest.main()
