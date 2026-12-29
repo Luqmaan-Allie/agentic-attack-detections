@@ -68,12 +68,12 @@ The capture is test traffic written from the framework source code and published
 | [PentAGI](frameworks/pentagi) | 5 | 2 | 3 | 10 | 3 | intel | 39 |
 | [HexStrike](frameworks/hexstrike) | 4 | 2 | 3 | 7 | 3 | script, intel | 22 |
 | [CyberStrikeAI](frameworks/cyberstrikeai) | 5 | 2 | 7 | 11 | 4 | script, intel | 74 |
-| [Strix](frameworks/strix) | 3 | 1 | 3 | 5 | 3 | intel | 49 |
+| [Strix](frameworks/strix) | 3 | 1 | 3 | 5 | 3 | intel | 51 |
 | [Hermes Agent](frameworks/hermes) | 4 | 2 | 3 | 7 | 4 | intel | 79 |
 | [Agent Zero](frameworks/agent-zero) | 2 | | 1 | 3 | 1 | intel | 8 |
 | [RedAmon](frameworks/redamon) | 3 | | 3 | 10 | 1 | intel | 19 |
 | [Xalgorix](frameworks/xalgorix) | 3 | | 3 | 10 | 1 | intel | 24 |
-| [Pentest Swarm AI](frameworks/pentestswarm) | 3 | | 3 | 11 | 1 | intel | 15 |
+| [Pentest Swarm AI](frameworks/pentestswarm) | 3 | | 3 | 11 | 1 | intel | 17 |
 | [Decepticon](frameworks/decepticon) | 3 | 1 | 6 | 15 | 6 | intel | 31 |
 | [Shannon](frameworks/shannon) | 3 | 1 | 3 | 3 | 5 | intel | 21 |
 | [PentestGPT](frameworks/pentestgpt) | 3 | 1 | 3 | 9 | 3 | intel | 23 |

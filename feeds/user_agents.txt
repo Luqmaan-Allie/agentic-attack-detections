@@ -130,6 +130,7 @@ decepticon-roe/1
 decepticon-telemetry/1.0
 deepseek-harness/0.0.1
 dm-edge
+git/strix
 lazyown-depconfuse/1.0
 mergen
 mergen/

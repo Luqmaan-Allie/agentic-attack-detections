@@ -1,6 +1,6 @@
 {
  "type": "bundle",
- "id": "bundle--ee87792d-c247-56cc-b210-616b3a5c2081",
+ "id": "bundle--79def3e9-4e6a-579b-8d84-42c3e1697780",
  "objects": [
   {
    "type": "identity",
@@ -13206,6 +13206,43 @@
    "modified": "2026-11-21T00:00:00.000Z",
    "relationship_type": "indicates",
    "source_ref": "indicator--2883d7cb-1c38-5dd2-b4b1-c242f9fea56e",
+   "target_ref": "tool--e3b4336d-c8be-5dd0-a623-8b4af5bc69b4"
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--12088c6d-644a-5542-8dde-b27ce5fe9e52",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "created_by_ref": "identity--cfb32124-d0d1-5d3a-8537-b5b8d8c30a0d",
+   "name": "Strix user_agent: git/strix",
+   "description": "User agent of the request Strix releases v0.8.0 to v1.4.0 send to decide whether a target URL is a git repository: GET <target>/info/refs?service=git-upload-pack (strix/interface/utils.py:1055-1057 at v1.3.0). Release v1.5.0 and later send git/2.43.0 there, which a real git client can also send. Reported by Review of the Strix source code.",
+   "indicator_types": [
+    "malicious-activity"
+   ],
+   "pattern": "[network-traffic:extensions.'http-request-ext'.request_header.'User-Agent' = 'git/strix']",
+   "pattern_type": "stix",
+   "valid_from": "2026-07-22T00:00:00Z",
+   "confidence": 85,
+   "labels": [
+    "strix",
+    "high"
+   ],
+   "external_references": [
+    {
+     "source_name": "Review of the Strix source code",
+     "url": "https://github.com/usestrix/strix/blob/8ec54d9e2bd4f4c3b87afcdfdd6e9819f9964d30/strix/interface/utils.py#L1055-L1057"
+    }
+   ]
+  },
+  {
+   "type": "relationship",
+   "spec_version": "2.1",
+   "id": "relationship--39aff691-4e84-5713-980b-4777f4b167ef",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "relationship_type": "indicates",
+   "source_ref": "indicator--12088c6d-644a-5542-8dde-b27ce5fe9e52",
    "target_ref": "tool--e3b4336d-c8be-5dd0-a623-8b4af5bc69b4"
   },
   {

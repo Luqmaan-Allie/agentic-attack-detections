@@ -42,6 +42,7 @@ match,value,type,confidence,framework,actor,source,review_by
 *CyberStrikeAI/1.0*,CyberStrikeAI/1.0,user_agent,high,cyberstrikeai,CyberStrikeAI operators,ThreatDefence review of the CyberStrikeAI source code,
 *CyberStrikeAI/1.7.11*,CyberStrikeAI/1.7.11,user_agent,medium,cyberstrikeai,CyberStrikeAI operators,PenTestIT,
 *CyberStrikeAI-Docker-build*,CyberStrikeAI-Docker-build,user_agent,medium,cyberstrikeai,CyberStrikeAI operators,PenTestIT,
+*git/strix*,git/strix,user_agent,high,strix,Strix operators,Review of the Strix source code,
 *Boto3/1.43.125*,Boto3/1.43.125,user_agent,low,artex,AntiFox operators (IIS web shells and AWS secret theft),Arctic Wolf Labs,
 *Botocore/1.43.125*,Botocore/1.43.125,user_agent,low,artex,AntiFox operators (IIS web shells and AWS secret theft),Arctic Wolf Labs,
 *antifox-enrich/1.0*,antifox-enrich/1.0,user_agent,high,artex,ARTEX operators,ThreatDefence review of the AntiFox source code,
