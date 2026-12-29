@@ -20,6 +20,7 @@
 #   body            raw request body (Cloudflare: Enterprise only)
 #   ip              addresses from iocs/indicators.csv (type ipv4/ipv6), dropping rows past review_by on `as_of`
 # op: contains or starts_with. nocase: values are compared lowercased (write them lowercase here).
+# boundary: the value must start the field or follow a character that is not a letter or digit (user agents only).
 
 as_of: "2026-11-23"   # date used to drop expired addresses; bump it with each release
 
@@ -31,9 +32,13 @@ groups:
     suricata: [3800001, 3800002, 3800003, 3800009, 3800090, 3800092, 3800004, 3800005, 3800006, 3800007, 3800008, 3803001, 3803002, 3804001]
     sigma: [web_artex_user_agent.yml, web_hexstrike_user_agent_or_xss_probe.yml, web_cyberstrikeai_webshell_manager.yml]
     matchers:
+      # boundary: the name has to start the user agent or follow a character that is not a letter or digit, as in
+      # the Zeek and Suricata rules, so another product whose name ends in artex, such as "smartex-readonly/1.0",
+      # is not blocked. These names are also sent after a browser user agent, so they cannot be anchored at the start.
       - field: user_agent
         op: contains
         nocase: true
+        boundary: true
         values:
           - artex-readonly/
           - artex-pentest/
@@ -47,6 +52,10 @@ groups:
           # anchored at the start.
           - artex-canary-
           - artex-authorized-pentest
+      - field: user_agent
+        op: contains
+        nocase: true
+        values:
           - mozilla/5.0 artex
           - mozilla/5.0 (artex)
           - scopeweaver

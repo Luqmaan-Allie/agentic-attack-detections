@@ -145,6 +145,33 @@ class ActiveIndicatorTests(unittest.TestCase):
         self.assertNotIn(row["value"], self.output("feeds/domains.txt"))
         self.assertIn("low:", self.output("frameworks/artex/zeek/intel/artex.intel"))
 
+    def test_stix_file_path_matches_a_file_as_well_as_a_folder(self):
+        # file_path rows include files such as /etc/legal, not only folders. A directory:path
+        # pattern never matches a file object, so a file indicator has to name the file.
+        rows = [
+            record("/etc/legal", kind="file_path"),
+            record(r"C:\ProgramData\dsn_line.txt", kind="file_path"),
+            record("/opt/gh0st/", kind="file_path"),
+        ]
+        feeds.stix(rows)
+        bundle = json.loads(self.output("feeds/stix2.1-bundle.json"))
+        patterns = {o["name"]: o["pattern"] for o in bundle["objects"] if o["type"] == "indicator"}
+        self.assertEqual(
+            patterns["ARTEX file_path: /etc/legal"],
+            "[(file:name = 'legal' AND file:parent_directory_ref.path = '/etc') OR directory:path = '/etc/legal']",
+        )
+        self.assertEqual(
+            patterns[r"ARTEX file_path: C:\ProgramData\dsn_line.txt"],
+            "[(file:name = 'dsn_line.txt' AND file:parent_directory_ref.path = 'C:\\\\ProgramData') OR directory:path = 'C:\\\\ProgramData\\\\dsn_line.txt']",
+        )
+        self.assertEqual(patterns["ARTEX file_path: /opt/gh0st/"], "[directory:path = '/opt/gh0st/']")
+
+    def test_committed_stix_file_paths_are_not_only_directories(self):
+        bundle = json.loads((self.original_root / "feeds" / "stix2.1-bundle.json").read_text(encoding="utf-8"))
+        legal = next(o for o in bundle["objects"] if o.get("type") == "indicator" and o.get("name", "").endswith("file_path: /etc/legal"))
+        self.assertIn("file:name = 'legal'", legal["pattern"])
+        self.assertNotEqual(legal["pattern"], "[directory:path = '/etc/legal']")
+
     def test_stix_like_treats_underscore_as_a_literal(self):
         # STIX LIKE uses _ as a single-character wildcard. File names and URI fragments in the
         # indicators often contain underscores, so those must be escaped or the pattern matches

@@ -96,18 +96,18 @@
                     "selector": "User-Agent"
                   }
                 ],
-                "operator": "Contains",
+                "operator": "Regex",
                 "matchValues": [
-                  "artex-readonly/",
-                  "artex-pentest/",
-                  "artex-audit/",
-                  "artex-verify/",
-                  "artex-spawn/",
-                  "artex-enrich/",
-                  "artex-worker/",
-                  "artex-i21861-canary",
-                  "artex-canary-",
-                  "artex-authorized-pentest"
+                  "(^|[^a-z0-9])artex-readonly/",
+                  "(^|[^a-z0-9])artex-pentest/",
+                  "(^|[^a-z0-9])artex-audit/",
+                  "(^|[^a-z0-9])artex-verify/",
+                  "(^|[^a-z0-9])artex-spawn/",
+                  "(^|[^a-z0-9])artex-enrich/",
+                  "(^|[^a-z0-9])artex-worker/",
+                  "(^|[^a-z0-9])artex-i21861-canary",
+                  "(^|[^a-z0-9])artex-canary-",
+                  "(^|[^a-z0-9])artex-authorized-pentest"
                 ],
                 "transforms": [
                   "Lowercase"

@@ -77,6 +77,12 @@
   method: POST
   ua: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 artex-canary-h4v9w2xr
   expect: [framework-user-agents]
+- name: ARTEX role user agent after a semicolon in a browser-style comment
+  ua: Mozilla/5.0 (compatible; artex-readonly/1.0)
+  expect: [framework-user-agents]
+- name: ARTEX role user agent after a browser user agent, upper case
+  ua: Mozilla/5.0 (X11; Linux x86_64) ARTEX-VERIFY/1.0
+  expect: [framework-user-agents]
 - name: ARTEX not-found calibration path with another suffix (issue 120)
   path: /zzz-nonexistent-404
   ua: curl/8.5.0
@@ -96,6 +102,14 @@
   ua: Cartex/1.0 (Linux; Android 14)
 - name: the ArtEx variant in lowercase is another product
   ua: Mozilla/5.0 (compatible; smartex/1.0)
+- name: another product whose name ends in artex-readonly
+  ua: smartex-readonly/1.0
+- name: another product whose name ends in artex-readonly, inside a browser-style comment
+  ua: Mozilla/5.0 (compatible; smartex-readonly/1.0)
+- name: another product whose name ends in artex-worker
+  ua: smartex-worker/1.0
+- name: another product whose name ends in artex-canary
+  ua: smartex-canary-abc
 - name: a header whose value, not name, is the ARTEX replay header
   headers: {X-Request-Note: x-artex-replay-nonce}
 - name: the bare word artex in a path

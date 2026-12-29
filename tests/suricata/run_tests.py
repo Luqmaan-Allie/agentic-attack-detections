@@ -235,6 +235,7 @@ def define_cases(work):
     # ---- ARTEX: indicators published in reports on ARTEX intrusions, plus the console pages from the source
     http("artex role user agent, placeholder path, web shell header", [3800001, 3800020, 3800025],
          get("/zzz-nonexistent-xyz123", ua="artex-pentest/1.0", headers="X-ARTX-KEY: k1\r\n"), ok("nf", "404 Not Found"))
+    http("near miss: another product ending in artex-readonly", [], get("/", ua="smartex-readonly/1.0"))
     http("artex worker user agent", [3800002], get("/", ua="ARTEX-worker/1.0"))
     http("artex ARTeX user agent", [3800003], get("/", ua="Mozilla/5.0 ARTeX"))
     http("artex canary user agent", [3800004], get("/", ua="artex-i21861-canary"))
