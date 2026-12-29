@@ -1,0 +1,3 @@
+# BountyForge User Agent in Web Server Logs
+# Sigma id b1b63d66-07ac-55be-b529-527b7802a940, pipeline ecs
+from * metadata _id, _index, _version | where starts_with(user_agent.original, "BountyForge/")

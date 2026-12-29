@@ -186,3 +186,4 @@ match,value,type,confidence,framework,actor,source,review_by
 *mergen/*,mergen/,user_agent,high,mergen,Mergen operators,ThreatDefence review of the Mergen source code,
 *clpz-s6-tools*,clpz-s6-tools,user_agent,high,clpz,CLPZ operators,Private incident response,
 *clpz-s9*,clpz-s9,user_agent,high,clpz,CLPZ operators,Private incident response,
+*BountyForge/2.1*,BountyForge/2.1,user_agent,high,bountyforge,BountyForge operators,Review of the BountyForge source code,

@@ -1,0 +1,7 @@
+# BountyForge User Agent in Web Server Logs
+# Sigma id b1b63d66-07ac-55be-b529-527b7802a940, pipeline aws_waf
+# Log: AWS WAF logs (an aws-waf-logs-* log group)
+filter @message like /(?i)"name":\s*"(?i:user\-agent)",\s*"value":\s*"BountyForge\/(?:[^"\\]|\\.)*/
+| display @timestamp, @logStream, httpRequest.clientIp, action, httpRequest.httpMethod, httpRequest.uri, httpRequest.args, terminatingRuleId, @message
+| sort @timestamp desc
+| limit 1000

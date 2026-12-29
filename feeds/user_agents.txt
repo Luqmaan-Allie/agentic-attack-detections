@@ -8,6 +8,7 @@ ARTEX-Assessment/1.0
 ARTEX-worker/1.0
 ArtEx/1.0
 AutoPT/1.0
+BountyForge/2.1
 CLPZ-ESC2/1.0
 CLPZ-IDOR/1.0
 CLPZ-PROF/1.0

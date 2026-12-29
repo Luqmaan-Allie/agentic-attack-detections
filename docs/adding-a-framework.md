@@ -87,5 +87,6 @@ The range requested for this project is full, so frameworks added from November 
 | AutoRedTeam | 3817320 to 3817339 |
 | Echidna | 3817340 to 3817359 |
 | Mergen | 3817360 to 3817379 |
+| BountyForge | 3817380 to 3817399 |
 
-3817380 to 3817399 and 3817800 to 3817899 stay free for further blocks of 20.
+3817800 to 3817899 stays free for further blocks of 20.

@@ -98,6 +98,9 @@ Blitz Strike - MCP Server or CLI on a Host,resource-development
 Blitz Strike - SSRF Canary Fetched or Blitz Strike User Agent Through a Proxy,initial-access reconnaissance
 Blitz Strike - Scan Markers in Web Logs,initial-access reconnaissance
 Blitz Strike - Tools Started by the Blitz Strike MCP Server,execution reconnaissance
+BountyForge - Hunt.py Probe in Web Server Logs,initial-access reconnaissance
+BountyForge - User Agent in Proxy Logs,resource-development
+BountyForge - User Agent in Web Server Logs,reconnaissance
 "BreachWeave - (tch-agent) Home Folder, Solver State or Crawler Output Written",credential-access resource-development
 "BreachWeave - (tch-agent) Web Console, Solver Container or Image Build Started",execution resource-development
 BreachWeave - NPS Client Download or Console Event Stream in Proxy Logs,command-and-control

@@ -1,6 +1,6 @@
 {
  "type": "bundle",
- "id": "bundle--ee87792d-c247-56cc-b210-616b3a5c2081",
+ "id": "bundle--fd6acfdf-cf26-5a32-9f70-a9c435c2c87a",
  "objects": [
   {
    "type": "identity",
@@ -1467,6 +1467,22 @@
     "echidna-web"
    ],
    "description": "Open-source Node.js penetration test collaboration tool (Echidna-Pentest/Echidna, July 2023, Apache-2.0) that holds testers' bash shells on its host, parses tool output into a shared target tree and has an LLM agent suggest or run the next command; its API on 8888 has no authentication; no public report of use in an intrusion.",
+   "tool_types": [
+    "exploitation",
+    "vulnerability-scanning"
+   ]
+  },
+  {
+   "type": "tool",
+   "spec_version": "2.1",
+   "id": "tool--1f2ef6c6-2c56-5219-889e-476c23464495",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "name": "BountyForge",
+   "aliases": [
+    "Gabson0x/bountyforge"
+   ],
+   "description": "Open-source bug bounty and security-audit skill for Claude Code (Gabson0x/bountyforge, v4.2.0, December 2026): markdown method for web, API and smart-contract testing, Python helper tools that probe targets, match disclosed vulnerabilities to them and write proofs of concept, and an MCP server over stdio; no public report of use in an intrusion.",
    "tool_types": [
     "exploitation",
     "vulnerability-scanning"
@@ -43765,6 +43781,117 @@
    "relationship_type": "indicates",
    "source_ref": "indicator--b55037a4-e5e5-55da-973c-f5c73f5c115c",
    "target_ref": "tool--31088d5c-8363-5b8c-be33-f7d64073c0d6"
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--06a16cd4-de6d-5864-94d3-c989881d94fc",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "created_by_ref": "identity--cfb32124-d0d1-5d3a-8537-b5b8d8c30a0d",
+   "name": "BountyForge user_agent: BountyForge/2.1",
+   "description": "Exact user agent of BountyForge's patch-gap, threat-intel and retest tools (urllib). A target sees it on GET / over https and http when patch_gap.py fingerprints it (tools/patch_gap.py:280-281) and on GET /changelog, /releases, /whats-new and /updates (tools/threat_intel.py:321-331). The operator's proxy sees it on requests to NVD, Exploit-DB, Packet Storm, the GitHub API and HackerOne. hunt.py does not send it: it uses curl with a rotated browser user agent. Reported by Review of the BountyForge source code.",
+   "indicator_types": [
+    "malicious-activity"
+   ],
+   "pattern": "[network-traffic:extensions.'http-request-ext'.request_header.'User-Agent' = 'BountyForge/2.1']",
+   "pattern_type": "stix",
+   "valid_from": "2026-12-20T00:00:00Z",
+   "confidence": 85,
+   "labels": [
+    "bountyforge",
+    "high"
+   ],
+   "external_references": [
+    {
+     "source_name": "Review of the BountyForge source code",
+     "url": "https://github.com/Gabson0x/bountyforge/blob/4c967324db482f2e235d0e616198dae7de72a3a2/tools/patch_gap.py#L281"
+    }
+   ]
+  },
+  {
+   "type": "relationship",
+   "spec_version": "2.1",
+   "id": "relationship--dbf7cd69-94cb-58c4-8967-97348d8d134d",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "relationship_type": "indicates",
+   "source_ref": "indicator--06a16cd4-de6d-5864-94d3-c989881d94fc",
+   "target_ref": "tool--1f2ef6c6-2c56-5219-889e-476c23464495"
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--66b7fe3c-27b4-5b8f-9a0a-698fac948bb3",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "created_by_ref": "identity--cfb32124-d0d1-5d3a-8537-b5b8d8c30a0d",
+   "name": "BountyForge uri_string: /api/v1/users/id",
+   "description": "Path BountyForge's hunt.py requests with GET, PUT and DELETE in its IDOR check, part of a default run. The list holds /api/v1/users/{id} and curl expands the braces, so the last segment arrives as the literal word id (tools/hunt.py:351,355-356,443). Match the end of the path, and see whether your application has a real path of that name. Reported by Review of the BountyForge source code.",
+   "indicator_types": [
+    "malicious-activity"
+   ],
+   "pattern": "[url:value LIKE '%/api/v1/users/id%']",
+   "pattern_type": "stix",
+   "valid_from": "2026-12-20T00:00:00Z",
+   "confidence": 60,
+   "labels": [
+    "bountyforge",
+    "medium"
+   ],
+   "external_references": [
+    {
+     "source_name": "Review of the BountyForge source code",
+     "url": "https://github.com/Gabson0x/bountyforge/blob/4c967324db482f2e235d0e616198dae7de72a3a2/tools/hunt.py#L355-L356"
+    }
+   ]
+  },
+  {
+   "type": "relationship",
+   "spec_version": "2.1",
+   "id": "relationship--4c2c51c1-c528-51f1-9171-ab89cc435913",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "relationship_type": "indicates",
+   "source_ref": "indicator--66b7fe3c-27b4-5b8f-9a0a-698fac948bb3",
+   "target_ref": "tool--1f2ef6c6-2c56-5219-889e-476c23464495"
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--05c6ae7e-19b1-55eb-8e27-91f0dc0422e0",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "created_by_ref": "identity--cfb32124-d0d1-5d3a-8537-b5b8d8c30a0d",
+   "name": "BountyForge uri_string: /api/v1/orders/id",
+   "description": "Path BountyForge's hunt.py requests with GET in its IDOR check, part of a default run: /api/v1/orders/{id} with the braces expanded by curl, so the last segment is the literal word id (tools/hunt.py:353,443). Match the end of the path. Reported by Review of the BountyForge source code.",
+   "indicator_types": [
+    "malicious-activity"
+   ],
+   "pattern": "[url:value LIKE '%/api/v1/orders/id%']",
+   "pattern_type": "stix",
+   "valid_from": "2026-12-20T00:00:00Z",
+   "confidence": 60,
+   "labels": [
+    "bountyforge",
+    "medium"
+   ],
+   "external_references": [
+    {
+     "source_name": "Review of the BountyForge source code",
+     "url": "https://github.com/Gabson0x/bountyforge/blob/4c967324db482f2e235d0e616198dae7de72a3a2/tools/hunt.py#L353"
+    }
+   ]
+  },
+  {
+   "type": "relationship",
+   "spec_version": "2.1",
+   "id": "relationship--85815f8e-b596-58bc-a249-2e4ad3688753",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "relationship_type": "indicates",
+   "source_ref": "indicator--05c6ae7e-19b1-55eb-8e27-91f0dc0422e0",
+   "target_ref": "tool--1f2ef6c6-2c56-5219-889e-476c23464495"
   }
  ]
 }

@@ -1,0 +1,2 @@
+{"name": "a CVE lookup at NVD", "expected": true, "event": {"cs-host": "services.nvd.nist.gov", "c-uri": "https://services.nvd.nist.gov/rest/json/cves/2.0?keywordSearch=nginx", "c-useragent": "BountyForge/2.1"}}
+{"name": "near miss: the same lookup from python", "expected": false, "event": {"cs-host": "services.nvd.nist.gov", "c-uri": "https://services.nvd.nist.gov/rest/json/cves/2.0?keywordSearch=nginx", "c-useragent": "python-requests/2.32.3"}}

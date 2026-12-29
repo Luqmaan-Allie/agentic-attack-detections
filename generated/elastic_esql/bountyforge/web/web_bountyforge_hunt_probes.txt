@@ -1,0 +1,3 @@
+# BountyForge hunt.py Probe in Web Server Logs
+# Sigma id 907d7b77-466b-57b6-bd19-17d06dea5704, pipeline ecs
+from * metadata _id, _index, _version | where ends_with(url.path, "/api/v1/users/id") or ends_with(url.path, "/api/v1/orders/id") or ends_with(url.query, "id=1'%20AND%20SLEEP(0)--") or ends_with(url.query, "id=1' AND SLEEP(0)--")

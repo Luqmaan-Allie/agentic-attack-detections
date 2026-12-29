@@ -1,0 +1,26 @@
+title: BountyForge User Agent in Proxy Logs
+id: 56346dd8-32fa-5186-bc41-22633f7f60ab
+status: experimental
+description: |
+    Detects a host on your network that runs BountyForge's helper tools. patch_gap.py, threat_intel.py and
+    retest_scheduler.py send the hardcoded user agent BountyForge/2.1 to the NVD API, Exploit-DB, Packet Storm, the
+    GitHub API, HackerOne and the target itself, to match disclosed vulnerabilities and public exploits to a target.
+references:
+    - https://github.com/Gabson0x/bountyforge/blob/4c967324db482f2e235d0e616198dae7de72a3a2/tools/patch_gap.py#L95-L98
+    - https://github.com/Gabson0x/bountyforge/blob/4c967324db482f2e235d0e616198dae7de72a3a2/tools/patch_gap.py#L281
+    - https://github.com/ThreatDefence/agentic-attack-detections
+author: ThreatDefence
+date: 2026-12-29
+tags:
+    - attack.resource-development
+    - attack.t1588.005
+    - attack.t1588.006
+logsource:
+    category: proxy
+detection:
+    selection:
+        c-useragent|startswith: 'BountyForge/'
+    condition: selection
+falsepositives:
+    - Authorized tests and bug bounty work with BountyForge by your own staff
+level: medium

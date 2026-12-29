@@ -99,6 +99,9 @@ Blitz Strike - MCP Server or CLI on a Host
 Blitz Strike - SSRF Canary Fetched or Blitz Strike User Agent Through a Proxy
 Blitz Strike - Scan Markers in Web Logs
 Blitz Strike - Tools Started by the Blitz Strike MCP Server
+BountyForge - Hunt.py Probe in Web Server Logs
+BountyForge - User Agent in Proxy Logs
+BountyForge - User Agent in Web Server Logs
 BreachWeave - (tch-agent) Home Folder, Solver State or Crawler Output Written
 BreachWeave - (tch-agent) Web Console, Solver Container or Image Build Started
 BreachWeave - NPS Client Download or Console Event Stream in Proxy Logs
