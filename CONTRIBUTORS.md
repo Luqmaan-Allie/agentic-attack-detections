@@ -4,6 +4,7 @@ Thank you to everyone outside the maintainers whose pull requests are merged her
 
 | Contributor | Contribution |
 | --- | --- |
+| [evlskyy](https://github.com/evlskyy) | Elastic test events for correlations that count a CloudTrail request parameter ([#164](https://github.com/ThreatDefence/agentic-attack-detections/pull/164)) |
 | [atcasanova](https://github.com/atcasanova) (Alfredo Casanova) | The CLPZ framework, from first-hand telemetry of an intrusion, and its later relay routes and indicators ([#106](https://github.com/ThreatDefence/agentic-attack-detections/pull/106), [#148](https://github.com/ThreatDefence/agentic-attack-detections/pull/148)) |
 | [flying-coyote](https://github.com/flying-coyote) | MITRE ATLAS tags on ten AI agent behavior Sigma rules, with their IDs checked against a pinned ATLAS release ([#145](https://github.com/ThreatDefence/agentic-attack-detections/pull/145)) |
 | [sergiohc](https://github.com/sergiohc) | First-hand edge logs of ARTEX run-time canary user agents and not-found paths, which broadened the ARTEX rules to match their stable parts ([#120](https://github.com/ThreatDefence/agentic-attack-detections/issues/120), fixed in [#125](https://github.com/ThreatDefence/agentic-attack-detections/pull/125)) |
