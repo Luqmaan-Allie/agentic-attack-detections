@@ -136,6 +136,11 @@ def convert_rule(rule):
     return q[0], fields
 
 
+def counted_parameter(query):
+    """The request parameter an ES|QL correlation counts. Its where clause can name others, such as attribute=userData."""
+    return re.search(r"eval counted_request_parameter = CASE\(.*?\[\{ \](\w+)=", query).group(1)
+
+
 def correlation_events(rules, run, stamp):
     """For each correlation in the import: enough events from one source to cross its threshold.
 
@@ -168,7 +173,7 @@ def correlation_events(rules, run, stamp):
             event_i = dict(event)
             if counted and counted.group(1) == "counted_request_parameter":
                 # The correlation reads the value out of the request parameter string, as the AWS integration stores it.
-                name = re.search(r"\[\{ \](\w+)=", rule["query"]).group(1)
+                name = counted_parameter(rule["query"])
                 event_i[f"requestParameters.{name}"] = f"aad-{run}-value-{i}"
             doc = ecs_event(event_i, fields, base.logsource.category, f"{run}-corr-{rule['rule_id']}-{i}", stamp)
             put(doc, group, "198.51.100.7" if group.endswith(".ip") else f"aad-{run}-group")

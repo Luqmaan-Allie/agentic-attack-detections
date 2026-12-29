@@ -1,4 +1,3 @@
-import re
 """Make Sigma values match in Elasticsearch the way Sigma means them.
 
 Three gaps between Sigma and Elasticsearch, closed for the ECS pipeline in convert.py (Lucene and ES|QL):
@@ -12,6 +11,7 @@ Three gaps between Sigma and Elasticsearch, closed for the ECS pipeline in conve
   so a test on requestParameters.<name> becomes a regex on that string. The integration's flattened copy keeps the names,
   but Elasticsearch has no wildcard or regex search on it, and ES|QL cannot name its sub-fields.
 """
+import re
 from dataclasses import dataclass
 
 from sigma.processing.transformations.base import DetectionItemTransformation, ValueTransformation
@@ -292,7 +292,6 @@ class RequestParametersTransformation(DetectionItemTransformation):
         detection_item.field = self.FIELD
         detection_item.value = [SigmaRegularExpression(request_parameter_regex(name, v)) for v in values]
         return detection_item
-
 
 
 COUNTED_REQUEST_PARAMETER = re.compile(r"count_distinct\(requestParameters\.([\w.]+)\)")

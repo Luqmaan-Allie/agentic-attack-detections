@@ -2,6 +2,7 @@
 
     python3 -m unittest discover -s tests/elastic -p 'test_*.py'
 """
+import importlib.util
 import json
 import sys
 import unittest
@@ -10,6 +11,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 from elastic_values import esql_request_parameter_count  # noqa: E402
+
+# By path: tests/sigma and tests/splunk have a run_tests.py too.
+spec = importlib.util.spec_from_file_location("elastic_run_tests", ROOT / "tests" / "elastic" / "run_tests.py")
+elastic_run_tests = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(elastic_run_tests)
 
 HARVESTS = ("aws_ec2_user_data_harvest", "aws_secretsmanager_harvest")
 
@@ -31,6 +37,10 @@ class CorrelationRequestParameters(unittest.TestCase):
         for query in harvests:
             self.assertNotIn("requestParameters.", query)
             self.assertIn("REPLACE(aws.cloudtrail.request_parameters", query)
+
+    def test_the_lab_fills_in_the_counted_parameter(self):
+        folder = ROOT / "generated" / "elastic_esql" / "general" / "correlations"
+        self.assertEqual([elastic_run_tests.counted_parameter((folder / f"{name}.txt").read_text()) for name in HARVESTS], ["instanceId", "secretId"])
 
     def test_other_queries_are_left_alone(self):
         query = "from * | stats value_count=count_distinct(event.action) by timebucket, user.name"
