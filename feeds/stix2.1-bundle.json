@@ -1,6 +1,6 @@
 {
  "type": "bundle",
- "id": "bundle--ee87792d-c247-56cc-b210-616b3a5c2081",
+ "id": "bundle--f41f2fe1-ad85-5a46-aaca-2ef152391b5f",
  "objects": [
   {
    "type": "identity",
@@ -7265,7 +7265,7 @@
    "indicator_types": [
     "malicious-activity"
    ],
-   "pattern": "[ipv4-addr:value = '92.255.57.0/24']",
+   "pattern": "[ipv4-addr:value ISSUBSET '92.255.57.0/24']",
    "pattern_type": "stix",
    "valid_from": "2026-11-13T00:00:00Z",
    "confidence": 60,

@@ -610,11 +610,14 @@ def stix_file_path(value):
 def stix_pattern(r):
     v = stix_escape(r["value"])
     like = stix_like_escape(r["value"])
+    # A range row (92.255.57.0/24) with "=" would only match an observed value that is the identical
+    # subnet string, never a host inside the range. ISSUBSET is the STIX operator for that.
+    ip_op = "ISSUBSET" if "/" in r["value"] else "="
     return {
-        "ipv4": f"[ipv4-addr:value = '{v}']",
+        "ipv4": f"[ipv4-addr:value {ip_op} '{v}']",
         "domain": f"[domain-name:value = '{v}']",
         "user_agent": f"[network-traffic:extensions.'http-request-ext'.request_header.'User-Agent' = '{v}']",
-        "ipv6": f"[ipv6-addr:value = '{v}']",
+        "ipv6": f"[ipv6-addr:value {ip_op} '{v}']",
         "sha256": f"[file:hashes.'SHA-256' = '{v}']",
         "md5": f"[file:hashes.MD5 = '{v.lower()}']",
         "file_name": f"[file:name LIKE '{like}%']",
