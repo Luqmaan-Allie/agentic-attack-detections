@@ -3451,6 +3451,10 @@ def define_cases(work):
          response=ok('{"app":"openhack","version":"2.0.0","home":"/home/user/.openhack","instanceId":"7d1f6a52-2c4e-4b8e-9a51-0c3e2f1d9b77","activeScans":0}', ctype="application/json;charset=utf-8"))
     http("near miss: another app's health answer", [], get("/api/health", host="127.0.0.1:6969"), client="int",
          response=ok('{"app":"openhack-site","version":"1.0.0"}', ctype="application/json"))
+    http("openhack pentest harness engagement header", [3813375],
+         get("/api/users", ua="python-requests/2.32.3", headers="X-OpenHack-Engagement: 7d1f6a52-2c4e-4b8e-9a51-0c3e2f1d9b77\r\n"))
+    http("near miss: another engagement header", [],
+         get("/api/users", ua="python-requests/2.32.3", headers="X-Engagement-Id: 7d1f6a52-2c4e-4b8e-9a51-0c3e2f1d9b77\r\n"))
 
     # ---- integrate:redai
     # RedAI: no Suricata rules, so no cases for define_cases() in tests/suricata/run_tests.py.
