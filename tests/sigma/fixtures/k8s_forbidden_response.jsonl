@@ -1,0 +1,2 @@
+{"name": "forbidden call", "expected": true, "event": {"verb": "list", "objectRef.resource": "nodes", "responseStatus.code": 403, "user.username": "system:serviceaccount:shop:web"}}
+{"name": "allowed call", "expected": false, "event": {"verb": "get", "objectRef.resource": "configmaps", "responseStatus.code": 200, "user.username": "system:serviceaccount:shop:web"}}

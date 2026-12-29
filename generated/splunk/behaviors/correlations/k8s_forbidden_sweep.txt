@@ -1,0 +1,8 @@
+# One Identity Forbidden Across Many Kubernetes Resources
+# Sigma id 0fa1c661-8cb6-508c-9a60-dd86f6008285, pipeline splunk_windows
+responseStatus.code=403
+
+| bin _time span=5m
+| stats dc(objectRef.resource) as value_count by _time user.username
+
+| search value_count >= 3

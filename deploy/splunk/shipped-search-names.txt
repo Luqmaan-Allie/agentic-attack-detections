@@ -26,6 +26,8 @@ AI agent behaviors - Burst of EC2 DryRun Calls From One Identity
 AI agent behaviors - DNS Query for AI Hulud Infrastructure
 AI agent behaviors - Local Model Server Started
 AI agent behaviors - Model Weights Written to Disk
+AI agent behaviors - One Identity Forbidden Across Many Kubernetes Resources
+AI agent behaviors - Service Account Reads Secrets Across Several Namespaces
 AI agent behaviors - Three ATT&CK tactics on one entity in 15 minutes
 ARIA-X - Agent User Agent in Web Logs
 ARIA-X - Agent User Agent or Console API Use in Proxy Logs
@@ -186,6 +188,7 @@ General intrusion - Azure Diagnostic Setting Deleted
 General intrusion - Cloud Metadata or Loopback Address in a Request Parameter
 General intrusion - CloudTrail, CloudWatch Logs or GuardDuty Tampered With
 General intrusion - CloudWatch Logs Searched for Secrets
+General intrusion - Cluster Admin Role Bound at Run Time
 General intrusion - Credential Added to an Entra ID Application
 General intrusion - DNS Query for an Out-of-Band Testing Domain
 General intrusion - DNS Query to Request Collection or DNS Callback Services
@@ -207,6 +210,8 @@ General intrusion - One Application Identity Refused on Several Key Vaults
 General intrusion - Organization Cross-Account Admin Role Assumed or Attempted
 General intrusion - PHP File Executed From an Uploads Folder
 General intrusion - Password Spray Against Many Entra ID Accounts From One Address
+General intrusion - Pod Exec or Attach by a Service Account
+General intrusion - Privileged or Host Namespace Pod Created
 General intrusion - Process Started From Memory or Posing as a Kernel Worker on Linux
 General intrusion - RDS Snapshot Restored, Shared or Database Made Public
 General intrusion - Remote tasklist Fan-Out From One Host
@@ -220,6 +225,8 @@ General intrusion - SSM Command Labelled as a Pentest or With an Iteration Numbe
 General intrusion - SSM Command or Session Started With a Key or Instance Role
 General intrusion - SSM Parameter Store Harvest With an IAM User Key
 General intrusion - Secrets Manager Harvest
+General intrusion - Service Account Enumerates Its Own Kubernetes Permissions
+General intrusion - Service Account Mints a Token for Another Account
 General intrusion - Session or Sign-in Token Minted From a Key
 General intrusion - Snapshot, Volume, Image or Table Export With a Key or Instance Role
 General intrusion - Storage Account Keys or SAS Listed by an Application Identity

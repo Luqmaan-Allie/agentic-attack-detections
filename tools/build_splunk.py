@@ -125,8 +125,8 @@ FRAMEWORKS = {
     "general": ("General intrusion", "#AEB6C2", "", "Intrusion steps seen in agent attacks that any attacker takes: sprays, web shells, Kerberoasting, callbacks."),
 }
 
-# Sigma field -> CIM field, per log source category. Cloud log sources keep their own JSON field names, as the Splunk
-# add-ons for AWS, Azure and Okta extract them.
+# Sigma field -> Splunk field, per log source category, or (product, service) without one. Cloud log sources keep their own
+# JSON field names, as the Splunk add-ons for AWS, Azure and Okta extract them.
 CIM_FIELDS = {
     "process_creation": {"CommandLine": "process", "Image": "process_path", "ParentImage": "parent_process_path",
                          "ParentCommandLine": "parent_process", "User": "user", "OriginalFileName": "original_file_name",
@@ -139,13 +139,17 @@ CIM_FIELDS = {
     "webserver": {"cs-uri-stem": "uri_path", "cs-uri-query": "uri_query", "cs-user-agent": "http_user_agent",
                   "cs-method": "http_method", "cs-referer": "http_referrer", "cs-host": "url_domain",
                   "cs-headers": "_raw", "sc-status": "status"},
+    # Splunk marks a JSON list in the field name, as in sourceIPs{}.
+    ("kubernetes", "audit"): {
+        "requestObject.spec.containers.securityContext.privileged": "requestObject.spec.containers{}.securityContext.privileged",
+        "requestObject.spec.volumes.hostPath.path": "requestObject.spec.volumes{}.hostPath.path"},
 }
 SOURCE_MACRO = {"process_creation": "aad_process", "file_event": "aad_file", "registry_set": "aad_registry",
                 "dns_query": "aad_dns", "proxy": "aad_proxy", "webserver": "aad_web",
                 ("aws", "cloudtrail"): "aad_aws_cloudtrail", ("azure", "signinlogs"): "aad_azure_signin",
                 ("azure", "auditlogs"): "aad_azure_audit", ("azure", "activitylogs"): "aad_azure_activity",
                 ("azure", "keyvault"): "aad_azure_keyvault", ("azure", "storage"): "aad_azure_storage",
-                ("okta", "okta"): "aad_okta"}
+                ("okta", "okta"): "aad_okta", ("kubernetes", "audit"): "aad_kubernetes_audit"}
 SEVERITY = {"informational": 2, "low": 3, "medium": 4, "high": 5, "critical": 6}
 
 MACROS = [
@@ -170,6 +174,8 @@ MACROS = [
     ("aad_azure_storage", "`aad_indexes` (sourcetype=azure:storage OR (sourcetype=mscs:azure:eventhub (category=StorageRead OR category=StorageWrite OR category=StorageDelete)))",
      "Azure Storage resource logs (StorageRead, StorageWrite, StorageDelete)."),
     ("aad_okta", "`aad_indexes` (sourcetype=OktaIM2:log OR sourcetype=okta:im2)", "Okta system log."),
+    ("aad_kubernetes_audit", "`aad_indexes` (sourcetype=kube:apiserver-audit OR (sourcetype=_json source=kubernetes))",
+     "Kubernetes API server audit log (the sourcetype in the Splunk OpenTelemetry Collector chart's example, or _json from source kubernetes)."),
     ("aad_network", "`aad_indexes` (tag=network OR tag=web OR tag=authentication OR sourcetype=aws:cloudtrail)",
      "Events searched for reported addresses: network traffic, web, sign-ins and CloudTrail."),
     ("aad_domains", "`aad_indexes` ((tag=network tag=resolution tag=dns) OR tag=web)", "Events searched for reported domains: DNS and web."),
@@ -177,7 +183,7 @@ MACROS = [
     ("aad_user_agents", "`aad_indexes` (tag=web OR tag=authentication OR sourcetype=aws:cloudtrail OR sourcetype=OktaIM2:log)",
      "Events searched for reported user agents."),
     ("aad_entity", "eval aad_entity=coalesce(aad_entity, src, src_ip, clientip, c_ip, sourceIPAddress, ipAddress, IPAddress, callerIpAddress, "
-     "'client.ipAddress', 'userIdentity.arn', caller, dest, dest_host, Computer, host)",
+     "'client.ipAddress', 'userIdentity.arn', 'user.username', caller, dest, dest_host, Computer, host)",
      "The host or address a result is about: the source for web, sign-in and cloud events, the machine for endpoint events."),
     ("aad_active_indicator", "where isnull(review_by) OR review_by=\"\" OR strptime(review_by, \"%Y-%m-%d\") >= relative_time(now(), \"-1d@d\")",
      "Indicators past their review date are leads to recheck, not matches."),
@@ -351,8 +357,10 @@ def sigma_searches():
             return T.SigmaRegularExpression("(?i)^" + rx + "$")
 
     pipeline = ProcessingPipeline(name="CIM field names", priority=20, items=[
-        ProcessingItem(identifier=f"cim_{cat}", transformation=FieldMappingTransformation(fields),
-                       rule_conditions=[LogsourceCondition(category=cat)]) for cat, fields in CIM_FIELDS.items()] + [
+        ProcessingItem(identifier="cim_" + (key if isinstance(key, str) else "_".join(key)), transformation=FieldMappingTransformation(fields),
+                       rule_conditions=[LogsourceCondition(category=key) if isinstance(key, str) else
+                                        LogsourceCondition(product=key[0], service=key[1])])
+        for key, fields in CIM_FIELDS.items()] + [
         ProcessingItem(identifier="literal_asterisk", transformation=LiteralAsterisk())])
     dirs = sorted(ROOT.glob("frameworks/*/sigma")) + [ROOT / "behaviors" / "sigma", ROOT / "general" / "sigma"]
     files = sorted(p for d in dirs for p in d.rglob("*.yml"))
