@@ -1,0 +1,4 @@
+{"name": "workload binds itself to cluster-admin", "expected": true, "event": {"verb": "create", "objectRef.resource": "clusterrolebindings", "requestObject.roleRef.name": "cluster-admin", "user.username": "system:serviceaccount:shop:web"}}
+{"name": "namespaced edit binding by a workload", "expected": true, "event": {"verb": "create", "objectRef.resource": "rolebindings", "requestObject.roleRef.name": "edit", "user.username": "system:serviceaccount:shop:web"}}
+{"name": "installer binds a controller to cluster-admin", "expected": false, "event": {"verb": "create", "objectRef.resource": "clusterrolebindings", "requestObject.roleRef.name": "cluster-admin", "user.username": "system:serviceaccount:kube-system:helm"}}
+{"name": "binding to a narrow custom role", "expected": false, "event": {"verb": "create", "objectRef.resource": "clusterrolebindings", "requestObject.roleRef.name": "read-configmaps", "user.username": "system:serviceaccount:shop:web"}}

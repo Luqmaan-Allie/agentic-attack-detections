@@ -1,5 +1,5 @@
 {
- "description": "116 rules from https://github.com/ThreatDefence/agentic-attack-detections, checked against ATT&CK 20.1. Score: the number of rules that name the technique.",
+ "description": "118 rules from https://github.com/ThreatDefence/agentic-attack-detections, checked against ATT&CK 20.1. Score: the number of rules that name the technique.",
  "domain": "enterprise-attack",
  "gradient": {
   "colors": [
@@ -211,6 +211,13 @@
    "techniqueID": "T1552.001"
   },
   {
+   "comment": "Sigma: Service Account Reads Secrets Across Several Namespaces",
+   "enabled": true,
+   "score": 1,
+   "showSubtechniques": true,
+   "techniqueID": "T1552.007"
+  },
+  {
    "comment": "KQL hunt: AWS credentials used at machine speed from one outside address",
    "enabled": true,
    "score": 1,
@@ -272,6 +279,13 @@
    "score": 7,
    "showSubtechniques": true,
    "techniqueID": "T1595.003"
+  },
+  {
+   "comment": "Sigma: One Identity Forbidden Across Many Kubernetes Resources",
+   "enabled": true,
+   "score": 1,
+   "showSubtechniques": true,
+   "techniqueID": "T1613"
   },
   {
    "comment": "KQL hunt: AWS credentials used at machine speed from one outside address",

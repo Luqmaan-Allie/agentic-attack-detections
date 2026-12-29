@@ -1,5 +1,5 @@
 {
- "description": "2003 rules from https://github.com/ThreatDefence/agentic-attack-detections, checked against ATT&CK 20.1. Score: the number of rules that name the technique.",
+ "description": "2013 rules from https://github.com/ThreatDefence/agentic-attack-detections, checked against ATT&CK 20.1. Score: the number of rules that name the technique.",
  "domain": "enterprise-attack",
  "gradient": {
   "colors": [
@@ -365,9 +365,9 @@
    "techniqueID": "T1095"
   },
   {
-   "comment": "Sentinel analytics: Service principal assigned a role by itself; Sigma: Bedrock Model Access Enabled With an IAM User Key",
+   "comment": "Sentinel analytics: Service principal assigned a role by itself; Sigma: Bedrock Model Access Enabled With an IAM User Key; Sigma: Cluster Admin Role Bound at Run Time",
    "enabled": true,
-   "score": 2,
+   "score": 3,
    "showSubtechniques": true,
    "techniqueID": "T1098"
   },
@@ -482,6 +482,13 @@
    "score": 10,
    "showSubtechniques": true,
    "techniqueID": "T1133"
+  },
+  {
+   "comment": "Sigma: Service Account Mints a Token for Another Account",
+   "enabled": true,
+   "score": 1,
+   "showSubtechniques": true,
+   "techniqueID": "T1134.001"
   },
   {
    "comment": "KQL hunt: Accounts registered by a source that is also probing the application; Sigma: ARTEX Artifact Names in Command Lines; Suricata: 3810007 TD Pentest Swarm AI throwaway account sign-up",
@@ -617,6 +624,13 @@
    "techniqueID": "T1526"
   },
   {
+   "comment": "KQL hunt: A Kubernetes service account driven like a stolen token: several abuse behaviours from one account in a day; Sigma: Service Account Mints a Token for Another Account",
+   "enabled": true,
+   "score": 2,
+   "showSubtechniques": true,
+   "techniqueID": "T1528"
+  },
+  {
    "comment": "KQL hunt: Cognito sign-up abuse and the discovery sweep after it; Sigma: RDS Snapshot Restored, Shared or Database Made Public; Sigma: S3 Bucket Access Control Loosened; Sigma: Terraform State Read by a Client Other Than Terraform; Suricata: 3800021 TD ARTEX placeholder object name in S3 or storage probe",
    "enabled": true,
    "score": 5,
@@ -706,6 +720,13 @@
    "score": 4,
    "showSubtechniques": true,
    "techniqueID": "T1552.005"
+  },
+  {
+   "comment": "KQL hunt: A Kubernetes service account driven like a stolen token: several abuse behaviours from one account in a day; Sigma: Secret Read by a Service Account; Sigma: Service Account Reads Secrets Across Several Namespaces",
+   "enabled": true,
+   "score": 3,
+   "showSubtechniques": true,
+   "techniqueID": "T1552.007"
   },
   {
    "comment": "KQL hunt: Clearwing on a host you monitor; Sigma: Claude Code Keychain Credential Read by a Python Process",
@@ -974,25 +995,32 @@
    "techniqueID": "T1606.001"
   },
   {
-   "comment": "KQL hunt: CTF Agent running on a host you monitor; Sigma: CTF Agent Claude Solver Command Redirected Into Its Sandbox; Suricata: 3806004 TD Docker API exec into host namespaces with nsenter",
+   "comment": "KQL hunt: CTF Agent running on a host you monitor; Sigma: CTF Agent Claude Solver Command Redirected Into Its Sandbox; Sigma: Pod Exec or Attach by a Service Account; Suricata: 3806004 TD Docker API exec into host namespaces with nsenter",
    "enabled": true,
-   "score": 3,
+   "score": 4,
    "showSubtechniques": true,
    "techniqueID": "T1609"
   },
   {
-   "comment": "KQL hunt: ARIA-X engine, console or sandbox on a host you monitor; KQL hunt: AutoRedTeam on a host you monitor, and its Samba payload on a target; KQL hunt: BreachWeave (tch-agent) web console, solver containers or image builds on a host you monitor; KQL hunt: CHYing-agent running on a host you monitor; KQL hunt: Carbonato: a Docker worm that turns exposed Docker hosts into Telegram-controlled Hermes agents; KQL hunt: Deadend CLI on a host you monitor; KQL hunt: HackSynth running on a host you monitor; KQL hunt: Nebula running on a host you monitor; Sigma: ARIA-X Engine, Console or Sandbox Command; Sigma: AutoRedTeam Exploit Tooling Run on an Operator Host; Sigma: BreachWeave (tch-agent) Web Console, Solver Container or Image Build Started; Sigma: CHYing-agent AI Pentest Agent Launch, Tools Container or Ghidra Services; Sigma: Decepticon AI Red Team Agent Installed or Started; Sigma: Nebula Agent Command in Its Kali Container; Suricata: 3806001 TD Carbonato privileged host-mount container created through the Docker API; Suricata: 3806002 TD Carbonato container name netns-probe or net-setup; Suricata: 3806003 TD Carbonato worm pulls system/resolved; Suricata: 3819322 TD BreachWeave console host settings change with container binds; YARA: BreachWeave_Solver_Image_Dockerfile; YARA: BreachWeave_TchAgent_Binary_Or_Source; YARA: Carbonato_Docker_Worm_Script",
+   "comment": "KQL hunt: ARIA-X engine, console or sandbox on a host you monitor; KQL hunt: AutoRedTeam on a host you monitor, and its Samba payload on a target; KQL hunt: BreachWeave (tch-agent) web console, solver containers or image builds on a host you monitor; KQL hunt: CHYing-agent running on a host you monitor; KQL hunt: Carbonato: a Docker worm that turns exposed Docker hosts into Telegram-controlled Hermes agents; KQL hunt: Deadend CLI on a host you monitor; KQL hunt: HackSynth running on a host you monitor; KQL hunt: Nebula running on a host you monitor; Sigma: ARIA-X Engine, Console or Sandbox Command; Sigma: AutoRedTeam Exploit Tooling Run on an Operator Host; Sigma: BreachWeave (tch-agent) Web Console, Solver Container or Image Build Started; Sigma: CHYing-agent AI Pentest Agent Launch, Tools Container or Ghidra Services; Sigma: Decepticon AI Red Team Agent Installed or Started; Sigma: Nebula Agent Command in Its Kali Container; Sigma: Privileged or Host Namespace Pod Created; Suricata: 3806001 TD Carbonato privileged host-mount container created through the Docker API; Suricata: 3806002 TD Carbonato container name netns-probe or net-setup; Suricata: 3806003 TD Carbonato worm pulls system/resolved; Suricata: 3819322 TD BreachWeave console host settings change with container binds; YARA: BreachWeave_Solver_Image_Dockerfile; YARA: BreachWeave_TchAgent_Binary_Or_Source; YARA: Carbonato_Docker_Worm_Script",
    "enabled": true,
-   "score": 21,
+   "score": 22,
    "showSubtechniques": true,
    "techniqueID": "T1610"
   },
   {
-   "comment": "KQL hunt: Carbonato: a Docker worm that turns exposed Docker hosts into Telegram-controlled Hermes agents; Sentinel analytics: Carbonato Docker worm host escape or persistence; Sigma: Carbonato Docker Worm Host Escape or Persistence; Suricata: 3806001 TD Carbonato privileged host-mount container created through the Docker API; Suricata: 3806004 TD Docker API exec into host namespaces with nsenter; YARA: Carbonato_Docker_Worm_Script",
+   "comment": "KQL hunt: Carbonato: a Docker worm that turns exposed Docker hosts into Telegram-controlled Hermes agents; Sentinel analytics: Carbonato Docker worm host escape or persistence; Sigma: Carbonato Docker Worm Host Escape or Persistence; Sigma: Privileged or Host Namespace Pod Created; Suricata: 3806001 TD Carbonato privileged host-mount container created through the Docker API; Suricata: 3806004 TD Docker API exec into host namespaces with nsenter; YARA: Carbonato_Docker_Worm_Script",
    "enabled": true,
-   "score": 6,
+   "score": 7,
    "showSubtechniques": true,
    "techniqueID": "T1611"
+  },
+  {
+   "comment": "KQL hunt: A Kubernetes service account driven like a stolen token: several abuse behaviours from one account in a day; Sigma: Kubernetes API Call Forbidden; Sigma: One Identity Forbidden Across Many Kubernetes Resources; Sigma: Service Account Enumerates Its Own Kubernetes Permissions",
+   "enabled": true,
+   "score": 4,
+   "showSubtechniques": true,
+   "techniqueID": "T1613"
   },
   {
    "comment": "Sentinel analytics: VShell SNOWLIGHT stager request, or a Linux process run from memory as a kernel worker; Sigma: Process Started From Memory or Posing as a Kernel Worker on Linux",

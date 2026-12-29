@@ -1,0 +1,37 @@
+title: Cluster Admin Role Bound at Run Time
+id: 3fa43a46-e3b1-56f6-8074-7db3f0c3b88e
+status: experimental
+description: |
+    A ClusterRoleBinding or RoleBinding is created that grants cluster-admin, admin or edit.
+    Installers and GitOps controllers do this while they lay a cluster down; a workload service
+    account binding itself (or another account) to cluster-admin at run time is how an operator
+    turns a stolen token into full control. Filter the accounts that legitimately manage RBAC.
+references:
+    - https://attack.mitre.org/techniques/T1098/
+    - https://kubernetes.io/docs/reference/access-authn-authz/rbac/
+author: ThreatDefence
+date: 2026-12-28
+tags:
+    - attack.privilege-escalation
+    - attack.t1098
+logsource:
+    product: kubernetes
+    service: audit
+detection:
+    selection:
+        verb: 'create'
+        objectRef.resource:
+            - 'clusterrolebindings'
+            - 'rolebindings'
+        requestObject.roleRef.name:
+            - 'cluster-admin'
+            - 'admin'
+            - 'edit'
+    filter_installers:
+        user.username|startswith: 'system:serviceaccount:kube-system:'
+    filter_apiserver:
+        user.username: 'system:apiserver'
+    condition: selection and not 1 of filter_*
+falsepositives:
+    - GitOps and installer service accounts (Argo CD, Helm, operators) that manage RBAC. Allowlist them by name
+level: medium

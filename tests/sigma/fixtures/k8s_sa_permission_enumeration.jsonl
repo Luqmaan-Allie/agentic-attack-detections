@@ -1,0 +1,3 @@
+{"name": "stolen token lists all its rights", "expected": true, "event": {"verb": "create", "objectRef.resource": "selfsubjectrulesreviews", "user.username": "system:serviceaccount:shop:web"}}
+{"name": "CI runs an individual can-i check", "expected": false, "event": {"verb": "create", "objectRef.resource": "selfsubjectaccessreviews", "user.username": "system:serviceaccount:ci:deployer"}}
+{"name": "a real user enumerates rights (not a service account)", "expected": false, "event": {"verb": "create", "objectRef.resource": "selfsubjectrulesreviews", "user.username": "kubernetes-admin"}}

@@ -1,5 +1,5 @@
 {
- "description": "93 rules from https://github.com/ThreatDefence/agentic-attack-detections, checked against ATT&CK 20.1. Score: the number of rules that name the technique.",
+ "description": "101 rules from https://github.com/ThreatDefence/agentic-attack-detections, checked against ATT&CK 20.1. Score: the number of rules that name the technique.",
  "domain": "enterprise-attack",
  "gradient": {
   "colors": [
@@ -190,9 +190,9 @@
    "techniqueID": "T1090.002"
   },
   {
-   "comment": "Sentinel analytics: Service principal assigned a role by itself",
+   "comment": "Sentinel analytics: Service principal assigned a role by itself; Sigma: Cluster Admin Role Bound at Run Time",
    "enabled": true,
-   "score": 1,
+   "score": 2,
    "showSubtechniques": true,
    "techniqueID": "T1098"
   },
@@ -246,6 +246,13 @@
    "techniqueID": "T1110.003"
   },
   {
+   "comment": "Sigma: Service Account Mints a Token for Another Account",
+   "enabled": true,
+   "score": 1,
+   "showSubtechniques": true,
+   "techniqueID": "T1134.001"
+  },
+  {
    "comment": "KQL hunt: Cognito sign-up abuse and the discovery sweep after it; Sigma: IAM Persistence or Privilege Change With a Key or Instance Role",
    "enabled": true,
    "score": 2,
@@ -286,6 +293,13 @@
    "score": 3,
    "showSubtechniques": true,
    "techniqueID": "T1518.001"
+  },
+  {
+   "comment": "KQL hunt: A Kubernetes service account driven like a stolen token: several abuse behaviours from one account in a day; Sigma: Service Account Mints a Token for Another Account",
+   "enabled": true,
+   "score": 2,
+   "showSubtechniques": true,
+   "techniqueID": "T1528"
   },
   {
    "comment": "KQL hunt: Cognito sign-up abuse and the discovery sweep after it; Sigma: RDS Snapshot Restored, Shared or Database Made Public; Sigma: S3 Bucket Access Control Loosened; Sigma: Terraform State Read by a Client Other Than Terraform",
@@ -342,6 +356,13 @@
    "score": 4,
    "showSubtechniques": true,
    "techniqueID": "T1552.005"
+  },
+  {
+   "comment": "KQL hunt: A Kubernetes service account driven like a stolen token: several abuse behaviours from one account in a day; Sigma: Secret Read by a Service Account",
+   "enabled": true,
+   "score": 2,
+   "showSubtechniques": true,
+   "techniqueID": "T1552.007"
   },
   {
    "comment": "KQL hunt: Bulk Key Vault secret reads; Sigma: Key Vault Called by a Scripted HTTP Client; Sigma: Key Vault Secret Harvest by One Application Identity; Sigma: Key Vault Secret Read by an Application Identity; Sigma: SSM Parameter Read With Decryption Using an IAM User Key; Sigma: SSM Parameter Store Harvest With an IAM User Key; Sigma: Secrets Manager Harvest; Sigma: Secrets Manager Secret Read With a Key or Instance Role",
@@ -426,6 +447,34 @@
    "score": 1,
    "showSubtechniques": true,
    "techniqueID": "T1606.001"
+  },
+  {
+   "comment": "Sigma: Pod Exec or Attach by a Service Account",
+   "enabled": true,
+   "score": 1,
+   "showSubtechniques": true,
+   "techniqueID": "T1609"
+  },
+  {
+   "comment": "Sigma: Privileged or Host Namespace Pod Created",
+   "enabled": true,
+   "score": 1,
+   "showSubtechniques": true,
+   "techniqueID": "T1610"
+  },
+  {
+   "comment": "Sigma: Privileged or Host Namespace Pod Created",
+   "enabled": true,
+   "score": 1,
+   "showSubtechniques": true,
+   "techniqueID": "T1611"
+  },
+  {
+   "comment": "KQL hunt: A Kubernetes service account driven like a stolen token: several abuse behaviours from one account in a day; Sigma: Kubernetes API Call Forbidden; Sigma: Service Account Enumerates Its Own Kubernetes Permissions",
+   "enabled": true,
+   "score": 3,
+   "showSubtechniques": true,
+   "techniqueID": "T1613"
   },
   {
    "comment": "Sentinel analytics: VShell SNOWLIGHT stager request, or a Linux process run from memory as a kernel worker; Sigma: Process Started From Memory or Posing as a Kernel Worker on Linux",

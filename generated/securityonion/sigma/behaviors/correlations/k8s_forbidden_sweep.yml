@@ -1,0 +1,28 @@
+title: One Identity Forbidden Across Many Kubernetes Resources
+id: 0fa1c661-8cb6-508c-9a60-dd86f6008285
+status: experimental
+description: |
+    One identity is refused with 403 on three or more different resource types in five minutes.
+    A single forbidden call is noise; a spread of them across nodes, secrets, cluster roles and
+    the rest is a caller probing the edges of what a token can do, the discovery phase of working
+    a stolen service account.
+references:
+    - https://attack.mitre.org/techniques/T1613/
+author: ThreatDefence
+date: 2026-12-28
+tags:
+    - attack.discovery
+    - attack.t1613
+correlation:
+    type: value_count
+    rules:
+        - 75bed339-dc90-58b2-a9b6-8956f429b007
+    group-by:
+        - user.username
+    timespan: 5m
+    condition:
+        gte: 3
+        field: objectRef.resource
+falsepositives:
+    - A broken client or a controller that lost several permissions at once. Baseline before alerting
+level: medium

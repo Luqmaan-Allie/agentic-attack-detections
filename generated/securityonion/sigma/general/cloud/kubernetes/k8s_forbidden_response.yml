@@ -1,0 +1,25 @@
+title: Kubernetes API Call Forbidden
+id: 75bed339-dc90-58b2-a9b6-8956f429b007
+status: experimental
+description: |
+    The API server answered a call with 403 Forbidden: the caller was authenticated but RBAC
+    did not allow what it asked for. One is ordinary. The base event for the forbidden-sweep
+    correlation, which fires when one identity is refused across many different resources in a
+    short window, the shape of a stolen token being tried against everything.
+references:
+    - https://attack.mitre.org/techniques/T1613/
+author: ThreatDefence
+date: 2026-12-28
+tags:
+    - attack.discovery
+    - attack.t1613
+logsource:
+    product: kubernetes
+    service: audit
+detection:
+    selection:
+        responseStatus.code: 403
+    condition: selection
+falsepositives:
+    - A workload or controller that lost a permission it still calls, or a misconfigured client. Low on its own; see the forbidden-sweep correlation
+level: low
