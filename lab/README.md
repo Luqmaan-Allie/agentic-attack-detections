@@ -34,6 +34,8 @@ Both tests leave their events in place, so the searches, dashboard and alerts ha
 
 Sentinel cannot run locally. Use a lab workspace with Sentinel on and deploy the templates as `deploy/sentinel/README.md` describes. To test a fix to the templates, deploy the release first, then the template from your branch over it, and turn the rules on in the portal. `tests/kql/run_tests.py` covers the queries themselves in the Kusto emulator.
 
+The [ARTEX sign-in replay](datasets/artex-signins/README.md) measures how many groups hunt 26 sends for review and which ones a frequency rule would miss. It can also rank groups from local exports using earlier sign-ins, application approvals and subsequent directory and Microsoft Graph activity.
+
 ## TLS fingerprints
 
 [`lab/tls-fingerprints/`](tls-fingerprints) is a separate lab that needs no Docker: it records the TLS handshakes of real HTTP client libraries on `localhost` and computes their JA3 and JA4. See [its README](tls-fingerprints/README.md).
