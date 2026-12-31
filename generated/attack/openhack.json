@@ -1,5 +1,5 @@
 {
- "description": "29 rules from https://github.com/ThreatDefence/agentic-attack-detections, checked against ATT&CK 20.1. Score: the number of rules that name the technique.",
+ "description": "31 rules from https://github.com/ThreatDefence/agentic-attack-detections, checked against ATT&CK 20.1. Score: the number of rules that name the technique.",
  "domain": "enterprise-attack",
  "gradient": {
   "colors": [
@@ -71,11 +71,18 @@
    "techniqueID": "T1595"
   },
   {
-   "comment": "KQL hunt: OpenHack on a host you monitor; KQL hunt: OpenHack testing you: its collector, canary rows and user agents in web, proxy and DNS logs; Sigma: Network Scanners Started by the OpenHack v0.x Agent; Sigma: OpenHack Collector or Canary Marker in Web Requests; Sigma: OpenHack Scanner or Pentest Agent Command Line; Suricata: 3813365 TD OpenHack canary marker in a request URI (__openhack_test_); Suricata: 3813366 TD OpenHack canary marker in a request body (__openhack_test_); Suricata: 3813367 TD OpenHack web_fetch user agent (Chrome/125.0 with a two-part version)",
+   "comment": "KQL hunt: OpenHack on a host you monitor; KQL hunt: OpenHack testing you: its collector, canary rows and user agents in web, proxy and DNS logs; Sigma: Network Scanners Started by the OpenHack v0.x Agent; Sigma: OpenHack Collector or Canary Marker in Web Requests; Sigma: OpenHack Pentest Harness Probe Marker in Web Logs; Sigma: OpenHack Scanner or Pentest Agent Command Line; Suricata: 3813365 TD OpenHack canary marker in a request URI (__openhack_test_); Suricata: 3813366 TD OpenHack canary marker in a request body (__openhack_test_); Suricata: 3813367 TD OpenHack web_fetch user agent (Chrome/125.0 with a two-part version); Suricata: 3813375 TD OpenHack pentest harness engagement header (X-OpenHack-Engagement)",
    "enabled": true,
-   "score": 8,
+   "score": 10,
    "showSubtechniques": true,
    "techniqueID": "T1595.002"
+  },
+  {
+   "comment": "Sigma: OpenHack Pentest Harness Probe Marker in Web Logs",
+   "enabled": true,
+   "score": 1,
+   "showSubtechniques": true,
+   "techniqueID": "T1595.003"
   }
  ],
  "versions": {

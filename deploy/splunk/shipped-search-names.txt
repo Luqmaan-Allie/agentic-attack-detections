@@ -325,6 +325,7 @@ OpenHack - Claude Code or Codex CLI Started by OpenHack
 OpenHack - Collector or Canary Marker in Web Requests
 OpenHack - Network Scanners Started by the OpenHack v0.x Agent
 OpenHack - Out-of-Band Collector Resolved
+OpenHack - Pentest Harness Probe Marker in Web Logs
 OpenHack - Request to the OpenHack Out-of-Band Collector
 OpenHack - Scanner or Pentest Agent Command Line
 OpenHack - Vendor Hosts or User Agents in Proxy Logs

@@ -124,7 +124,7 @@ The capture is test traffic written from the framework source code and published
 | [Cybermes](frameworks/cybermes) | 3 | 1 | 5 | 12 | 3 | intel | 24 |
 | [ARTEMIS](frameworks/artemis) | 3 | 1 | 6 | 4 | 4 | intel | 19 |
 | [CTF Agent](frameworks/ctf-agent) | 3 | 1 | 6 | 3 | 2 | intel | 13 |
-| [OpenHack](frameworks/openhack) | 3 | 1 | 8 | 14 | 3 | intel | 20 |
+| [OpenHack](frameworks/openhack) | 3 | 1 | 9 | 15 | 3 | intel | 25 |
 | [RedAI](frameworks/redai) | 3 | 1 | 2 |  | 4 | intel | 12 |
 | [Cochise](frameworks/cochise) | 3 | 1 | 3 | 1 | 3 | intel | 9 |
 | [Deadend CLI](frameworks/deadend-cli) | 3 | 1 | 5 | 8 | 2 | intel | 16 |

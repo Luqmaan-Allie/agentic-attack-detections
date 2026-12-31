@@ -175,6 +175,8 @@ app.openhack.com,app.openhack.com,domain,low,openhack,OpenHack operators,ThreatD
 *.app.openhack.com,app.openhack.com,domain,low,openhack,OpenHack operators,ThreatDefence review of the OpenHack source code,
 install.openhack.com,install.openhack.com,domain,medium,openhack,OpenHack operators,ThreatDefence review of the OpenHack source code,
 *.install.openhack.com,install.openhack.com,domain,medium,openhack,OpenHack operators,ThreatDefence review of the OpenHack source code,
+telemetry.openhack.com,telemetry.openhack.com,domain,low,openhack,OpenHack operators,Review of the OpenHack source code,
+*.telemetry.openhack.com,telemetry.openhack.com,domain,low,openhack,OpenHack operators,Review of the OpenHack source code,
 crunch.straylabs.ai,crunch.straylabs.ai,domain,medium,deadend-cli,Deadend CLI operators,ThreatDefence review of the Deadend CLI source code,
 *.crunch.straylabs.ai,crunch.straylabs.ai,domain,medium,deadend-cli,Deadend CLI operators,ThreatDefence review of the Deadend CLI source code,
 api.openai.com,api.openai.com,domain,low,ares,Ares operators,ThreatDefence review of the Ares source code,

@@ -10,6 +10,8 @@
 | v2 scan reports (findings with source evidence) | Disk | | | | | Y |
 | Your hosts resolving or calling `oob.openhack.com` | DNS, EDR, proxy, TLS | S | N | N | I | |
 | `oob.openhack.com` or canary markers in requests to your web servers | Web, WAF, network | S | N | N | | |
+| Pentest harness mapping probe: its user agent and `/ph4-<hex>` calibration paths | Web, WAF | S | | | | |
+| Pentest harness engagement header `X-OpenHack-Engagement` | Network, WAF | | | N | | |
 | Research fetch and `openhack` user agents | Proxy, TLS inspection | S | N | N | I | |
 | `api.openhack.com`, `app.openhack.com`, `install.openhack.com` and the release download | DNS, proxy, TLS | S | N | N | I | |
 | Forwarded v2 dashboard (6969) | Network, internet scan | | | N | | |

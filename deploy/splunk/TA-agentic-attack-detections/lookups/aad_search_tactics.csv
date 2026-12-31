@@ -324,6 +324,7 @@ OpenHack - Claude Code or Codex CLI Started by OpenHack,resource-development
 OpenHack - Collector or Canary Marker in Web Requests,initial-access reconnaissance
 OpenHack - Network Scanners Started by the OpenHack v0.x Agent,discovery reconnaissance
 OpenHack - Out-of-Band Collector Resolved,command-and-control initial-access
+OpenHack - Pentest Harness Probe Marker in Web Logs,reconnaissance
 OpenHack - Request to the OpenHack Out-of-Band Collector,command-and-control initial-access
 OpenHack - Scanner or Pentest Agent Command Line,reconnaissance resource-development
 OpenHack - Vendor Hosts or User Agents in Proxy Logs,command-and-control resource-development

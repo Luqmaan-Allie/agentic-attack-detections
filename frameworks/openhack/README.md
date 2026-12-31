@@ -19,6 +19,7 @@ The short version. The full review is in [source-code-signals.md](source-code-si
 | Out-of-band callbacks (v0.2.4) | A target that ran a blind payload resolves `oob.openhack.com` (or `<data>.oob.openhack.com`) and calls `https://oob.openhack.com/<label>-<12 hex>/...` | v0.2.4 `openhack/tools/oob.py:29,41-46`, `openhack/prompts/specialists/blind.py:17-18` |
 | Canary rows (v0.2.4) | `__openhack_test_probe`, `__openhack_test_probe_updated`, `__openhack_test_@example.com` written to, read from and deleted from a target's tables, for example `GET /rest/v1/<table>?name=eq.__openhack_test_probe` | v0.2.4 `openhack/prompts/hunter.py:176-189`, `openhack/prompts/validator.py:53-93` |
 | User agents (v0.2.4) | `Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0 Safari/537.36` on web fetches; exactly `openhack` on calls to `api.openhack.com`, `oob.openhack.com`, `auth.openai.com` and `models.dev` | v0.2.4 `openhack/tools/web.py:34-37`, `openhack/agents/llm.py:92`, `openhack/tools/oob.py:75` |
+| Pentest harness markers (v2 from December 18, 2026) | `X-OpenHack-Engagement: <uuid>` on the requests of a pentest; the mapping probe's user agent `Mozilla/5.0 (compatible; security-assessment)`; not-found calibration paths `/ph4-<10 hex>`, `/api/ph4-<10 hex>`, `/ph4-<8 hex>/<8 hex>` | harness (`b969e92e`) `src/harnesses/pentest/engine/src/ph4/marker.py:21`, `assets/recon_probe.py:73,139` |
 | Vendor hosts | `api.openhack.com` (v0.2.4 default model gateway and update check), `app.openhack.com` (v0.2.4 login), `install.openhack.com` (v2 installer) | v0.2.4 `openhack/config.py:84-85`, `openhack/updates.py:73`; v2 `deploy/installer/wrangler.toml:8` |
 | Subscription CLI children (v2) | `claude --safe-mode --restricted --setting-sources "" --settings {"disableAllHooks":true,"apiKeyHelper":"","forceLoginMethod":"claudeai"} --system-prompt "... You are a source-review worker inside OpenHack. ..."` and `codex --no-daemon exec ... --config model_instructions_file="<tmp>/openhack-subscription-<random>/instructions.txt" -` | v2 `src/providers/subscription.ts:15,84,152-154,164` |
 | Host (both) | `~/.openhack/` (v2: `credentials.json`, `projects/<hash>/scans/<id>.json`, `dashboard-6969.log`; v0.2.4: `config`, `auth.json`, `scans/<id>.events.jsonl`), the detached `openhack dashboard --port 6969 --home <home> --no-open`, v0.2.4's `nmap -sV -Pn -T4`, `sqlmap -u <url> --batch --disable-coloring` and compose projects `openhack-sandbox-<time>` | v2 `README.md:147-158`, `src/cli/dashboard.ts:199`; v0.2.4 `openhack/tools/recon.py:105,186`, `openhack/sandbox/orchestrator.py:66` |
@@ -30,8 +31,8 @@ The short version. The full review is in [source-code-signals.md](source-code-si
 |---|---|
 | [`sentinel/hunting/`](sentinel/hunting) | 3 KQL hunts: OpenHack on a host, its markers and hosts in web, proxy and DNS logs, and the watchlist sweep |
 | [`sentinel/analytics/`](sentinel/analytics) | 1 scheduled rule: one of your hosts contacting the OpenHack out-of-band collector |
-| [`sigma/`](sigma) | 8 Sigma rules: the CLI, its subscription CLI children, the scanners v0.2.4 starts, its files, collector lookups, collector and canary markers in web logs, and its hosts and user agent in proxy logs |
-| [`suricata/`](suricata) | Rules for collector lookups and callbacks, canary rows, its user agents, its vendor hosts and a forwarded v2 dashboard |
+| [`sigma/`](sigma) | 9 Sigma rules: the CLI, its subscription CLI children, the scanners v0.2.4 starts, its files, collector lookups, collector and canary markers in web logs, the pentest harness probe markers in web logs, and its hosts and user agent in proxy logs |
+| [`suricata/`](suricata) | Rules for collector lookups and callbacks, canary rows, its user agents, its vendor hosts, a forwarded v2 dashboard and the pentest harness engagement header |
 | [`zeek/`](zeek) | Intel framework file generated from the CSV |
 | [`yara/`](yara) | Rules for the v2 executable or source, the v0.2.4 package, and v2 scan reports |
 
@@ -39,7 +40,7 @@ Out-of-band lookups to public services, attack tools started by an agent, model 
 
 ## Limits
 
-- v2 sends nothing to targets. On a network it shows only as calls to the model provider (or, in subscription mode, the provider CLI's own traffic) and a one-time download from `install.openhack.com` and GitHub.
+- The v2 source-code scanner sends nothing to targets; the v2 pentest harness, added on December 18, 2026, does, and only its target-side markers were reviewed here (see [source-code-signals.md](source-code-signals.md)). The scanner on a network it shows only as calls to the model provider (or, in subscription mode, the provider CLI's own traffic) and a one-time download from `install.openhack.com` and GitHub.
 - The canary rows and the out-of-band payload shapes come from v0.2.4's prompts; the model decides whether to follow them. `OOB_URL` moves the collector to any host.
 - v0.2.4's scanning goes through nmap, sqlmap, nuclei, httpx and curl with their own default user agents, which these strings do not cover.
 - Nothing listens beyond loopback, so there is no exposed console to search for.
