@@ -1,5 +1,5 @@
 # One Identity Forbidden Across Many Kubernetes Resources
 # Sigma id 0fa1c661-8cb6-508c-9a60-dd86f6008285, pipeline ecs
-from * metadata _id, _index, _version | where responseStatus.code==403
-| eval timebucket=date_trunc(5minutes, @timestamp) | stats value_count=count_distinct(objectRef.resource) by timebucket, user.username
+from * metadata _id, _index, _version | where kubernetes.audit.responseStatus.code==403
+| eval timebucket=date_trunc(5minutes, @timestamp) | stats value_count=count_distinct(kubernetes.audit.objectRef.resource) by timebucket, kubernetes.audit.user.username
 | where value_count >= 3

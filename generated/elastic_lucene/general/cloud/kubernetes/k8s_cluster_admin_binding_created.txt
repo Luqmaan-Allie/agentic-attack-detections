@@ -1,3 +1,3 @@
 # Cluster Admin Role Bound at Run Time
 # Sigma id 3fa43a46-e3b1-56f6-8074-7db3f0c3b88e, pipeline ecs
-(verb:create AND (objectRef.resource:(clusterrolebindings OR rolebindings)) AND (requestObject.roleRef.name:(cluster\-admin OR admin OR edit))) AND (NOT (user.username:(system\:serviceaccount\:kube\-system\:* OR system\:apiserver)))
+(kubernetes.audit.verb:create AND (kubernetes.audit.objectRef.resource:(clusterrolebindings OR rolebindings)) AND (kubernetes.audit.requestObject.roleRef.name:(cluster\-admin OR admin OR edit))) AND (NOT (kubernetes.audit.user.username:(system\:serviceaccount\:kube\-system\:* OR system\:apiserver)))

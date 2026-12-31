@@ -53,6 +53,11 @@ CASES = [
     ("    product: okta\n    service: okta",
      "    selection:\n        client.userAgent.rawUserAgent|contains: 'agent/'",
      ["user_agent.original"], ["rawUserAgent"]),
+    ("    product: kubernetes\n    service: audit",
+     "    selection:\n        verb: 'create'\n        objectRef.resource: 'pods'\n        user.username|startswith: 'system:serviceaccount:'\n"
+     "        responseStatus.code: 403\n        requestObject.spec.hostPID: true",
+     ["kubernetes.audit.verb", "kubernetes.audit.objectRef.resource", "kubernetes.audit.user.username",
+      "kubernetes.audit.responseStatus.code", "kubernetes.audit.requestObject.spec.hostPID"], []),
     ("    category: registry_set\n    product: windows",
      "    selection:\n        TargetObject|endswith: '\\Run\\Updater'\n        Details|contains: 'powershell'",
      ["registry.path", "registry.data.strings"], ["Details", "winlog.event_data.Details"]),

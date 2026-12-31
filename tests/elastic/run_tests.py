@@ -177,7 +177,7 @@ def correlation_events(rules, run, stamp):
                 event_i[f"requestParameters.{name}"] = f"aad-{run}-value-{i}"
             doc = ecs_event(event_i, fields, base.logsource.category, f"{run}-corr-{rule['rule_id']}-{i}", stamp)
             # A group field the base query tests by its start, such as system:serviceaccount:, keeps the value it matches on.
-            matched = doc.get(group) if f"starts_with({group}," in rule["query"] else None
+            matched = get(doc, group) if f"starts_with({group}," in rule["query"] else None
             put(doc, group, "198.51.100.7" if group.endswith(".ip") else f"{matched or 'aad'}-{run}-group")
             if counted and counted.group(1) != "counted_request_parameter":
                 put(doc, counted.group(1), f"aad-{run}-value-{i}")
@@ -229,6 +229,15 @@ CASELESS = ["process.executable", "process.parent.executable", "process.name", "
 
 NUMERIC = {"azure.signinlogs.properties.status.error_code": "long"}
 
+# The Kubernetes integration's types for the audit fields the rules use (data_stream/audit_logs/fields/fields.yml in
+# elastic/integrations). Its mapping is not dynamic, so a rule that names any other field finds nothing here either.
+KUBERNETES = "kubernetes.audit."
+KUBERNETES_FIELDS = {
+    "verb": "keyword", "user.username": "keyword", "objectRef.resource": "keyword", "objectRef.subresource": "keyword",
+    "objectRef.namespace": "keyword", "responseStatus.code": "integer", "requestObject.roleRef.name": "keyword",
+    "requestObject.spec.hostPID": "boolean", "requestObject.spec.hostNetwork": "boolean",
+    "requestObject.spec.containers.securityContext.privileged": "boolean", "requestObject.spec.volumes.hostPath": "flattened"}
+
 
 def ensure_template(es):
     """logs-aad.test-*: the built-in logs template plus Elastic Defend's caseless sub-fields."""
@@ -241,12 +250,13 @@ def ensure_template(es):
             node = node.setdefault(part, {"properties": {}})["properties"]
         node[parts[-1]] = {"type": "keyword", "fields": {"caseless": {"type": "keyword", "normalizer": "aad_lowercase"}}}
     # Typed as in Elastic's integrations, so the ES|QL correlations compare like with like.
-    for f, kind in NUMERIC.items():
+    for f, kind in {**NUMERIC, **{KUBERNETES + f: t for f, t in KUBERNETES_FIELDS.items()}}.items():
         node = props
         parts = f.split(".")
         for part in parts[:-1]:
             node = node.setdefault(part, {"properties": {}})["properties"]
         node[parts[-1]] = {"type": kind}
+    props["kubernetes"]["properties"]["audit"]["dynamic"] = False
     es.call("PUT", "/_index_template/aad-test", {
         "index_patterns": ["logs-aad.test-*"], "priority": 200, "data_stream": {},
         "composed_of": base["composed_of"], "ignore_missing_component_templates": base.get("ignore_missing_component_templates", []),
@@ -282,12 +292,42 @@ def request_parameters(event):
     return text(tree) if tree else None
 
 
+def kubernetes_audit(event):
+    """The audit event as the API server writes it and the integration keeps it: nested, with containers and volumes as
+    lists. Each gets a harmless second entry, as in a pod with a sidecar, so a query must look at every value. The API
+    server names a user in every event, so an event without one gets a person's."""
+    audit = {}
+    for key, value in event.items():
+        node, (*parents, name) = audit, key.split(".")
+        for part in parents:
+            node = node.setdefault(part, {})
+        node[name] = value
+    audit.setdefault("user", {}).setdefault("username", "kubernetes-admin")
+    spec = audit.get("requestObject", {}).get("spec", {})
+    for name, other in (("containers", {"name": "sidecar", "securityContext": {"privileged": False}}),
+                        ("volumes", {"name": "tmp", "emptyDir": {}})):
+        if name in spec:
+            spec[name] = [spec[name], other]
+    return audit
+
+
+def get(doc, key):
+    """The value of a dotted field, written as one key or as nested objects."""
+    if key in doc:
+        return doc[key]
+    head, _, rest = key.partition(".")
+    return get(doc[head], rest) if rest and isinstance(doc.get(head), dict) else None
+
+
 def ecs_event(event, fields, category, case, stamp):
     doc = {"@timestamp": stamp, "event": {"ingested": stamp}, "labels": {"aad_case": case}, "host": {"name": "aad-test-host"}}
     if category in CATEGORY:
         doc["event"].update(category=CATEGORY[category][0], type=CATEGORY[category][1])
+    audit = {k: v for k, v in event.items() if fields.get(k, "").startswith(KUBERNETES)}
+    if audit:
+        doc["kubernetes"] = {"audit": kubernetes_audit(audit)}
     for k, v in event.items():
-        if not k.startswith("requestParameters."):
+        if k not in audit and not k.startswith("requestParameters."):
             put(doc, fields.get(k, k).removesuffix(".caseless"), v)
     if parameters := request_parameters(event):
         put(doc, "aws.cloudtrail.request_parameters", parameters)
@@ -310,6 +350,29 @@ def bulk(es, docs):
         if res.get("errors"):
             bad = [it["create"]["error"] for it in res["items"] if "error" in it["create"]][:3]
             fail(f"bulk indexing: {bad}")
+
+
+def esql_kubernetes(es, run, converted, plan):
+    """The ES|QL of the Kubernetes rules agrees with the Sigma rule too. Nothing in the import runs these queries."""
+    rules = checked = 0
+    for rule, _, _ in converted:
+        path = ROOT / "generated" / "elastic_esql" / convert.rel_of(Path(str(rule.source.path))).with_suffix(".txt")
+        if rule.logsource.product != "kubernetes" or not path.exists():
+            continue
+        lines = [x for x in path.read_text(encoding="utf-8").splitlines() if not x.startswith("#")]
+        query = "\n".join(lines).replace("from *", f"from {DATA_STREAM}", 1)
+        query += f'\n| where starts_with(labels.aad_case, "{run}-{rule.id}-") | keep labels.aad_case | limit 1000'
+        try:
+            found = {row[0] for row in es.call("POST", "/_query", {"query": query})["values"]}
+        except RuntimeError as e:
+            fail(f"{rule.title}: ES|QL query fails in Elasticsearch: {e}")
+            continue
+        rules += 1
+        for _, _, case, cname, expected in (p for p in plan if p[0] is rule):
+            checked += 1
+            if (case in found) != expected:
+                fail(f"{rule.title}: event {cname!r} should {'match' if expected else 'not match'} in ES|QL")
+    print(f"es|ql queries: {rules} Kubernetes rules, {checked} events compared with the Sigma rule")
 
 
 # ----- main --------------------------------------------------------------------------------------------------------
@@ -363,6 +426,8 @@ def main():
                      f"Elasticsearch {'matched' if case in found else 'did not'}")
     print(f"lucene queries: {len(converted)} rules, {checked} events compared with the Sigma rule, "
           f"{len(wrong)} rules disagree")
+
+    esql_kubernetes(es, run, converted, plan)
 
     if args.skip_kibana:
         return finish()

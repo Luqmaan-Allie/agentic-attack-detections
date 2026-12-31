@@ -1,3 +1,3 @@
 # Service Account Enumerates Its Own Kubernetes Permissions
 # Sigma id 48ce8628-c4e4-5378-8a36-04caa0e56db6, pipeline ecs
-verb:create AND objectRef.resource:selfsubjectrulesreviews AND user.username:system\:serviceaccount\:*
+kubernetes.audit.verb:create AND kubernetes.audit.objectRef.resource:selfsubjectrulesreviews AND kubernetes.audit.user.username:system\:serviceaccount\:*

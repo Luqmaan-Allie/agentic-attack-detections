@@ -58,7 +58,8 @@ def ecs():
         ProcessingItem(identifier=f"ecs_{category}_fields", transformation=FieldMappingTransformation(fields),
                        rule_conditions=[LogsourceCondition(category=category)])
         for category, fields in network_fields.items()])
-    # Cloud logs: the field names of Elastic's AWS, Azure and Okta integrations (logs-aws.cloudtrail-*, logs-azure.*-*, logs-okta.system-*).
+    # Cloud logs: the field names of Elastic's AWS, Azure, Okta and Kubernetes integrations (logs-aws.cloudtrail-*, logs-azure.*-*,
+    # logs-okta.system-*, logs-kubernetes.audit_logs-*).
     cloud_fields = {
         ("aws", "cloudtrail"): {"eventName": "event.action", "eventSource": "event.provider", "errorCode": "aws.cloudtrail.error_code",
                                 "errorMessage": "aws.cloudtrail.error_message", "userIdentity.arn": "aws.cloudtrail.user_identity.arn",
@@ -91,8 +92,14 @@ def ecs():
                                "properties.userAgentHeader": "azure.platformlogs.properties.userAgentHeader"},
         ("azure", "auditlogs"): {"properties.message": "azure.auditlogs.operation_name"},
         ("okta", "okta"): {"client.userAgent.rawUserAgent": "user_agent.original"},
+        # The integration keeps the audit event as it is, under kubernetes.audit. Its mapping is not dynamic: a field it does
+        # not list is stored but cannot be searched, so only add fields here that are in its fields.yml.
+        ("kubernetes", "audit"): {field: f"kubernetes.audit.{field}" for field in (
+            "verb", "user.username", "objectRef.resource", "objectRef.subresource", "objectRef.namespace", "responseStatus.code",
+            "requestObject.roleRef.name", "requestObject.spec.hostPID", "requestObject.spec.hostNetwork",
+            "requestObject.spec.containers.securityContext.privileged", "requestObject.spec.volumes.hostPath.path")},
     }
-    cloud_pipeline = ProcessingPipeline(name="ECS fields of the AWS, Azure and Okta integrations", priority=30, items=[
+    cloud_pipeline = ProcessingPipeline(name="ECS fields of the AWS, Azure, Okta and Kubernetes integrations", priority=30, items=[
         ProcessingItem(identifier=f"ecs_{product}_{service}_fields", transformation=FieldMappingTransformation(fields),
                        rule_conditions=[LogsourceCondition(product=product, service=service)])
         for (product, service), fields in cloud_fields.items()] + [
@@ -170,8 +177,8 @@ def main():
                     if out:
                         text = out[-1] if isinstance(rule, SigmaCorrelationRule) else "\n".join(map(str, out))
                         if name == "elastic_esql":
-                            from elastic_values import esql_request_parameter_count
-                            text = esql_request_parameter_count(text)
+                            from elastic_values import esql_kubernetes_lists, esql_request_parameter_count
+                            text = esql_kubernetes_lists(esql_request_parameter_count(text))
                         done = (label, text)
                         break
                 except Exception as exc:  # noqa: BLE001 - report and try the next pipeline

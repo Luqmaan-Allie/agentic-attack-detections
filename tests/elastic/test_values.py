@@ -11,7 +11,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
-from elastic_values import folded_regex, lucene_regex, request_parameter_regex  # noqa: E402
+from elastic_values import esql_kubernetes_lists, folded_regex, lucene_regex, request_parameter_regex  # noqa: E402
 from sigma.types import SigmaBool, SigmaRegularExpression, SigmaString  # noqa: E402
 
 CASES = [
@@ -103,6 +103,22 @@ class RequestParameters(unittest.TestCase):
             for text in hits + misses:
                 with self.subTest(name=name, text=text):
                     self.assertEqual(bool(re.fullmatch(regex, text)), text in hits, regex)
+
+
+class KubernetesPodSpec(unittest.TestCase):
+    """Containers and volumes are lists, which ES|QL compares only through QSTR."""
+    SPEC = "kubernetes.audit.requestObject.spec."
+
+    def test_list_fields_use_qstr(self):
+        query = f'where ({self.SPEC}hostPID==true or {self.SPEC}containers.securityContext.privileged==true or {self.SPEC}volumes.hostPath.path like "*/*")'
+        self.assertEqual(esql_kubernetes_lists(query),
+                         f'where ({self.SPEC}hostPID==true or qstr("{self.SPEC}containers.securityContext.privileged:true")'
+                         f' or qstr("{self.SPEC}volumes.hostPath.path:*\\\\/*"))')
+
+    def test_an_unknown_list_test_is_refused(self):
+        for test in (f'{self.SPEC}containers.image=="x"', f'starts_with({self.SPEC}volumes.hostPath.path, "/etc")'):
+            with self.subTest(test=test), self.assertRaises(ValueError):
+                esql_kubernetes_lists("where " + test)
 
 
 if __name__ == "__main__":
