@@ -1,0 +1,7 @@
+# BountyForge hunt.py Probe in Web Server Logs
+# Sigma id 907d7b77-466b-57b6-bd19-17d06dea5704, pipeline aws_waf
+# Log: AWS WAF logs (an aws-waf-logs-* log group)
+filter (httpRequest.uri like /(?i)(?:\/api\/v1\/users\/id$|\/api\/v1\/orders\/id$)/ or httpRequest.args like /(?i)(?:id=1'%20AND%20SLEEP\(0\)--$|id=1' AND SLEEP\(0\)--$)/)
+| display @timestamp, @logStream, httpRequest.clientIp, action, httpRequest.httpMethod, httpRequest.uri, httpRequest.args, terminatingRuleId, @message
+| sort @timestamp desc
+| limit 1000

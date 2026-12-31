@@ -8446,6 +8446,128 @@
         "fontSize": "small"
       }
     },
+    "bg_bountyforge": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#1A1C20",
+        "strokeColor": "#2A2E35",
+        "rx": 8
+      }
+    },
+    "bar_bountyforge": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#7A5C3E",
+        "strokeColor": "#7A5C3E"
+      }
+    },
+    "dot_bountyforge": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#7A5C3E",
+        "strokeColor": "#7A5C3E",
+        "rx": 2
+      }
+    },
+    "name_bountyforge": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "**BountyForge**",
+        "fontColor": "#E8EAED",
+        "fontSize": "large"
+      }
+    },
+    "desc_bountyforge": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "Bug bounty skill for Claude Code with helper tools that probe targets and write proofs of concept.",
+        "fontColor": "#9AA0A6",
+        "fontSize": "small"
+      }
+    },
+    "big_bountyforge": {
+      "type": "splunk.singlevalue",
+      "dataSources": {
+        "primary": "t_bountyforge"
+      },
+      "options": {
+        "majorValue": "> primary | seriesByName('sources') | lastPoint()",
+        "sparklineValues": "> primary | seriesByName('hits')",
+        "trendDisplay": "off",
+        "sparklineDisplay": "below",
+        "showSparklineAreaGraph": true,
+        "sparklineStrokeColor": "#7A5C3E",
+        "sparklineAreaColor": "#7A5C3E",
+        "majorColor": "#E8EAED",
+        "underLabel": "hosts and addresses",
+        "underLabelFontSize": 12,
+        "backgroundColor": "#1A1C20",
+        "majorFontSize": 40
+      }
+    },
+    "rule_bountyforge": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#2A2E35",
+        "strokeColor": "#2A2E35"
+      }
+    },
+    "hits_bountyforge": {
+      "type": "splunk.singlevalue",
+      "dataSources": {
+        "primary": "t_bountyforge"
+      },
+      "options": {
+        "majorValue": "> primary | seriesByName('total_hits') | lastPoint()",
+        "trendDisplay": "off",
+        "sparklineDisplay": "off",
+        "majorColor": "#E8EAED",
+        "majorFontSize": 18,
+        "backgroundColor": "#1A1C20",
+        "underLabel": "results",
+        "underLabelFontSize": 12
+      }
+    },
+    "new_bountyforge": {
+      "type": "splunk.singlevalue",
+      "dataSources": {
+        "primary": "a_bountyforge"
+      },
+      "options": {
+        "majorValue": "> primary | seriesByName('new') | lastPoint()",
+        "trendDisplay": "off",
+        "sparklineDisplay": "off",
+        "majorColor": "#E8EAED",
+        "majorFontSize": 18,
+        "backgroundColor": "#1A1C20",
+        "underLabel": "new, 7 days",
+        "underLabelFontSize": 12
+      }
+    },
+    "all_bountyforge": {
+      "type": "splunk.singlevalue",
+      "dataSources": {
+        "primary": "a_bountyforge"
+      },
+      "options": {
+        "majorValue": "> primary | seriesByName('all_time') | lastPoint()",
+        "trendDisplay": "off",
+        "sparklineDisplay": "off",
+        "majorColor": "#E8EAED",
+        "majorFontSize": 18,
+        "backgroundColor": "#1A1C20",
+        "underLabel": "all time",
+        "underLabelFontSize": 12
+      }
+    },
+    "port_bountyforge": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "**any**  \nframework",
+        "fontColor": "#9AA0A6",
+        "fontSize": "small"
+      }
+    },
     "bg_mergen": {
       "type": "splunk.rectangle",
       "options": {
@@ -9938,6 +10060,20 @@
       "options": {
         "extend": "alltime",
         "query": "| search aad_framework=\"echidna\"\n| append [| makeresults | eval all_time=0, new=0]\n| stats max(all_time) AS all_time max(new) AS new"
+      }
+    },
+    "t_bountyforge": {
+      "type": "ds.chain",
+      "options": {
+        "extend": "base",
+        "query": "| eval h=if(aad_framework=\"bountyforge\", 1, 0), e=if(aad_framework=\"bountyforge\", aad_entity, null())\n| eventstats dc(e) AS sources\n| timechart span=1d sum(h) AS hits max(sources) AS sources\n| fillnull value=0 hits\n| eventstats max(sources) AS sources sum(hits) AS total_hits\n| fillnull value=0 sources total_hits"
+      }
+    },
+    "a_bountyforge": {
+      "type": "ds.chain",
+      "options": {
+        "extend": "alltime",
+        "query": "| search aad_framework=\"bountyforge\"\n| append [| makeresults | eval all_time=0, new=0]\n| stats max(all_time) AS all_time max(new) AS new"
       }
     },
     "t_mergen": {
@@ -17608,7 +17744,7 @@
         }
       },
       {
-        "item": "bg_mergen",
+        "item": "bg_bountyforge",
         "type": "block",
         "position": {
           "x": 378,
@@ -17618,7 +17754,7 @@
         }
       },
       {
-        "item": "bar_mergen",
+        "item": "bar_bountyforge",
         "type": "block",
         "position": {
           "x": 384,
@@ -17628,7 +17764,7 @@
         }
       },
       {
-        "item": "dot_mergen",
+        "item": "dot_bountyforge",
         "type": "block",
         "position": {
           "x": 398,
@@ -17638,7 +17774,7 @@
         }
       },
       {
-        "item": "name_mergen",
+        "item": "name_bountyforge",
         "type": "block",
         "position": {
           "x": 416,
@@ -17648,7 +17784,7 @@
         }
       },
       {
-        "item": "desc_mergen",
+        "item": "desc_bountyforge",
         "type": "block",
         "position": {
           "x": 398,
@@ -17658,7 +17794,7 @@
         }
       },
       {
-        "item": "big_mergen",
+        "item": "big_bountyforge",
         "type": "block",
         "position": {
           "x": 392,
@@ -17668,7 +17804,7 @@
         }
       },
       {
-        "item": "rule_mergen",
+        "item": "rule_bountyforge",
         "type": "block",
         "position": {
           "x": 398,
@@ -17678,7 +17814,7 @@
         }
       },
       {
-        "item": "hits_mergen",
+        "item": "hits_bountyforge",
         "type": "block",
         "position": {
           "x": 392,
@@ -17688,7 +17824,7 @@
         }
       },
       {
-        "item": "new_mergen",
+        "item": "new_bountyforge",
         "type": "block",
         "position": {
           "x": 474,
@@ -17698,7 +17834,7 @@
         }
       },
       {
-        "item": "all_mergen",
+        "item": "all_bountyforge",
         "type": "block",
         "position": {
           "x": 560,
@@ -17708,7 +17844,7 @@
         }
       },
       {
-        "item": "port_mergen",
+        "item": "port_bountyforge",
         "type": "block",
         "position": {
           "x": 640,
@@ -17718,7 +17854,7 @@
         }
       },
       {
-        "item": "bg_prompt_packs",
+        "item": "bg_mergen",
         "type": "block",
         "position": {
           "x": 738,
@@ -17728,7 +17864,7 @@
         }
       },
       {
-        "item": "bar_prompt_packs",
+        "item": "bar_mergen",
         "type": "block",
         "position": {
           "x": 744,
@@ -17738,7 +17874,7 @@
         }
       },
       {
-        "item": "dot_prompt_packs",
+        "item": "dot_mergen",
         "type": "block",
         "position": {
           "x": 758,
@@ -17748,7 +17884,7 @@
         }
       },
       {
-        "item": "name_prompt_packs",
+        "item": "name_mergen",
         "type": "block",
         "position": {
           "x": 776,
@@ -17758,7 +17894,7 @@
         }
       },
       {
-        "item": "desc_prompt_packs",
+        "item": "desc_mergen",
         "type": "block",
         "position": {
           "x": 758,
@@ -17768,7 +17904,7 @@
         }
       },
       {
-        "item": "big_prompt_packs",
+        "item": "big_mergen",
         "type": "block",
         "position": {
           "x": 752,
@@ -17778,7 +17914,7 @@
         }
       },
       {
-        "item": "rule_prompt_packs",
+        "item": "rule_mergen",
         "type": "block",
         "position": {
           "x": 758,
@@ -17788,7 +17924,7 @@
         }
       },
       {
-        "item": "hits_prompt_packs",
+        "item": "hits_mergen",
         "type": "block",
         "position": {
           "x": 752,
@@ -17798,7 +17934,7 @@
         }
       },
       {
-        "item": "new_prompt_packs",
+        "item": "new_mergen",
         "type": "block",
         "position": {
           "x": 834,
@@ -17808,7 +17944,7 @@
         }
       },
       {
-        "item": "all_prompt_packs",
+        "item": "all_mergen",
         "type": "block",
         "position": {
           "x": 920,
@@ -17818,7 +17954,7 @@
         }
       },
       {
-        "item": "port_prompt_packs",
+        "item": "port_mergen",
         "type": "block",
         "position": {
           "x": 1000,
@@ -17828,7 +17964,7 @@
         }
       },
       {
-        "item": "bg_behaviors",
+        "item": "bg_prompt_packs",
         "type": "block",
         "position": {
           "x": 1098,
@@ -17838,7 +17974,7 @@
         }
       },
       {
-        "item": "bar_behaviors",
+        "item": "bar_prompt_packs",
         "type": "block",
         "position": {
           "x": 1104,
@@ -17848,7 +17984,7 @@
         }
       },
       {
-        "item": "dot_behaviors",
+        "item": "dot_prompt_packs",
         "type": "block",
         "position": {
           "x": 1118,
@@ -17858,7 +17994,7 @@
         }
       },
       {
-        "item": "name_behaviors",
+        "item": "name_prompt_packs",
         "type": "block",
         "position": {
           "x": 1136,
@@ -17868,7 +18004,7 @@
         }
       },
       {
-        "item": "desc_behaviors",
+        "item": "desc_prompt_packs",
         "type": "block",
         "position": {
           "x": 1118,
@@ -17878,7 +18014,7 @@
         }
       },
       {
-        "item": "big_behaviors",
+        "item": "big_prompt_packs",
         "type": "block",
         "position": {
           "x": 1112,
@@ -17888,7 +18024,7 @@
         }
       },
       {
-        "item": "rule_behaviors",
+        "item": "rule_prompt_packs",
         "type": "block",
         "position": {
           "x": 1118,
@@ -17898,7 +18034,7 @@
         }
       },
       {
-        "item": "hits_behaviors",
+        "item": "hits_prompt_packs",
         "type": "block",
         "position": {
           "x": 1112,
@@ -17908,7 +18044,7 @@
         }
       },
       {
-        "item": "new_behaviors",
+        "item": "new_prompt_packs",
         "type": "block",
         "position": {
           "x": 1194,
@@ -17918,7 +18054,7 @@
         }
       },
       {
-        "item": "all_behaviors",
+        "item": "all_prompt_packs",
         "type": "block",
         "position": {
           "x": 1280,
@@ -17928,7 +18064,7 @@
         }
       },
       {
-        "item": "port_behaviors",
+        "item": "port_prompt_packs",
         "type": "block",
         "position": {
           "x": 1360,
@@ -17938,7 +18074,7 @@
         }
       },
       {
-        "item": "bg_general",
+        "item": "bg_behaviors",
         "type": "block",
         "position": {
           "x": 18,
@@ -17948,7 +18084,7 @@
         }
       },
       {
-        "item": "bar_general",
+        "item": "bar_behaviors",
         "type": "block",
         "position": {
           "x": 24,
@@ -17958,7 +18094,7 @@
         }
       },
       {
-        "item": "dot_general",
+        "item": "dot_behaviors",
         "type": "block",
         "position": {
           "x": 38,
@@ -17968,7 +18104,7 @@
         }
       },
       {
-        "item": "name_general",
+        "item": "name_behaviors",
         "type": "block",
         "position": {
           "x": 56,
@@ -17978,7 +18114,7 @@
         }
       },
       {
-        "item": "desc_general",
+        "item": "desc_behaviors",
         "type": "block",
         "position": {
           "x": 38,
@@ -17988,7 +18124,7 @@
         }
       },
       {
-        "item": "big_general",
+        "item": "big_behaviors",
         "type": "block",
         "position": {
           "x": 32,
@@ -17998,7 +18134,7 @@
         }
       },
       {
-        "item": "rule_general",
+        "item": "rule_behaviors",
         "type": "block",
         "position": {
           "x": 38,
@@ -18008,7 +18144,7 @@
         }
       },
       {
-        "item": "hits_general",
+        "item": "hits_behaviors",
         "type": "block",
         "position": {
           "x": 32,
@@ -18018,7 +18154,7 @@
         }
       },
       {
-        "item": "new_general",
+        "item": "new_behaviors",
         "type": "block",
         "position": {
           "x": 114,
@@ -18028,7 +18164,7 @@
         }
       },
       {
-        "item": "all_general",
+        "item": "all_behaviors",
         "type": "block",
         "position": {
           "x": 200,
@@ -18038,10 +18174,120 @@
         }
       },
       {
-        "item": "port_general",
+        "item": "port_behaviors",
         "type": "block",
         "position": {
           "x": 280,
+          "y": 5988,
+          "w": 76,
+          "h": 48
+        }
+      },
+      {
+        "item": "bg_general",
+        "type": "block",
+        "position": {
+          "x": 378,
+          "y": 5742,
+          "w": 342,
+          "h": 300
+        }
+      },
+      {
+        "item": "bar_general",
+        "type": "block",
+        "position": {
+          "x": 384,
+          "y": 5742,
+          "w": 330,
+          "h": 3
+        }
+      },
+      {
+        "item": "dot_general",
+        "type": "block",
+        "position": {
+          "x": 398,
+          "y": 5766,
+          "w": 10,
+          "h": 10
+        }
+      },
+      {
+        "item": "name_general",
+        "type": "block",
+        "position": {
+          "x": 416,
+          "y": 5756,
+          "w": 292,
+          "h": 30
+        }
+      },
+      {
+        "item": "desc_general",
+        "type": "block",
+        "position": {
+          "x": 398,
+          "y": 5788,
+          "w": 306,
+          "h": 48
+        }
+      },
+      {
+        "item": "big_general",
+        "type": "block",
+        "position": {
+          "x": 392,
+          "y": 5838,
+          "w": 314,
+          "h": 130
+        }
+      },
+      {
+        "item": "rule_general",
+        "type": "block",
+        "position": {
+          "x": 398,
+          "y": 5976,
+          "w": 302,
+          "h": 1
+        }
+      },
+      {
+        "item": "hits_general",
+        "type": "block",
+        "position": {
+          "x": 392,
+          "y": 5982,
+          "w": 80,
+          "h": 54
+        }
+      },
+      {
+        "item": "new_general",
+        "type": "block",
+        "position": {
+          "x": 474,
+          "y": 5982,
+          "w": 84,
+          "h": 54
+        }
+      },
+      {
+        "item": "all_general",
+        "type": "block",
+        "position": {
+          "x": 560,
+          "y": 5982,
+          "w": 76,
+          "h": 54
+        }
+      },
+      {
+        "item": "port_general",
+        "type": "block",
+        "position": {
+          "x": 640,
           "y": 5988,
           "w": 76,
           "h": 48

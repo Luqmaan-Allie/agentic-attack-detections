@@ -682,6 +682,46 @@
     }
    }
   },
+  "QueryBountyforgeWebWebBountyforgeHuntProbes": {
+   "Type": "AWS::Logs::QueryDefinition",
+   "Properties": {
+    "Name": "agentic-attack-detections/bountyforge/BountyForge hunt.py Probe in Web Server Logs",
+    "QueryString": "# Log: web server access logs (Apache or nginx combined format, shipped by the CloudWatch agent)\nparse @message /^(?<c_ip>\\S+) \\S+ (?<cs_username>\\S+) \\[(?<request_time>[^\\]]+)\\] \"(?<cs_method>[A-Z]+) (?<cs_uri_stem>[^?\" ]*)(?:\\?(?<cs_uri_query>[^\" ]*))? [^\"]*\" (?<sc_status>\\d{3}) \\S+(?: \"(?<cs_referer>[^\"]*)\" \"(?<cs_user_agent>[^\"]*)\")?/\n| filter (cs_uri_stem like /(?i)(?:\\/api\\/v1\\/users\\/id$|\\/api\\/v1\\/orders\\/id$)/ or cs_uri_query like /(?i)(?:id=1'%20AND%20SLEEP\\(0\\)--$|id=1' AND SLEEP\\(0\\)--$)/)\n| display @timestamp, @logStream, c_ip, cs_method, cs_uri_stem, cs_uri_query, sc_status, cs_user_agent, @message\n| sort @timestamp desc\n| limit 1000",
+    "LogGroupNames": {
+     "Fn::If": [
+      "HasAccessLogGroup",
+      [
+       {
+        "Ref": "AccessLogGroup"
+       }
+      ],
+      {
+       "Ref": "AWS::NoValue"
+      }
+     ]
+    }
+   }
+  },
+  "QueryBountyforgeWebWebBountyforgeUserAgent": {
+   "Type": "AWS::Logs::QueryDefinition",
+   "Properties": {
+    "Name": "agentic-attack-detections/bountyforge/BountyForge User Agent in Web Server Logs",
+    "QueryString": "# Log: web server access logs (Apache or nginx combined format, shipped by the CloudWatch agent)\nparse @message /^(?<c_ip>\\S+) \\S+ (?<cs_username>\\S+) \\[(?<request_time>[^\\]]+)\\] \"(?<cs_method>[A-Z]+) (?<cs_uri_stem>[^?\" ]*)(?:\\?(?<cs_uri_query>[^\" ]*))? [^\"]*\" (?<sc_status>\\d{3}) \\S+(?: \"(?<cs_referer>[^\"]*)\" \"(?<cs_user_agent>[^\"]*)\")?/\n| filter cs_user_agent like /(?i)^BountyForge\\//\n| display @timestamp, @logStream, c_ip, cs_method, cs_uri_stem, cs_uri_query, sc_status, cs_user_agent, @message\n| sort @timestamp desc\n| limit 1000",
+    "LogGroupNames": {
+     "Fn::If": [
+      "HasAccessLogGroup",
+      [
+       {
+        "Ref": "AccessLogGroup"
+       }
+      ],
+      {
+       "Ref": "AWS::NoValue"
+      }
+     ]
+    }
+   }
+  },
   "QueryBreachweaveWebWebBreachweaveRedisWebrootPages": {
    "Type": "AWS::Logs::QueryDefinition",
    "Properties": {
@@ -2707,6 +2747,46 @@
    "Properties": {
     "Name": "agentic-attack-detections/blitzstrike/Blitz Strike Scan Markers in Web Logs (WAF)",
     "QueryString": "# Log: AWS WAF logs (an aws-waf-logs-* log group)\nfilter (@message like /(?i)(?:\"name\":\\s*\"(?i:user\\-agent)\",\\s*\"value\":\\s*\"Mozilla\\/5\\.0 \\(recon-agent\\)\"|\"name\":\\s*\"(?i:host)\",\\s*\"value\":\\s*\"bs-marker\\.example\\.com\")/ or @message like /(?i)(?:\"name\":\\s*\"(?i:user\\-agent)\",\\s*\"value\":\\s*\"(?:[^\"\\\\]|\\\\.)*blitzstrike(?:[^\"\\\\]|\\\\.)*|\"name\":\\s*\"(?i:user\\-agent)\",\\s*\"value\":\\s*\"(?:[^\"\\\\]|\\\\.)*BlitzStrike(?:[^\"\\\\]|\\\\.)*)/ or httpRequest.args like /(?i)(?:evil-blitz\\.example\\.com|blitzstrike-ssrf-canary|X-BlitzStrike|bs-nonexistent-|__blitz_xss__|zzblitz)/)\n| display @timestamp, @logStream, httpRequest.clientIp, action, httpRequest.httpMethod, httpRequest.uri, httpRequest.args, terminatingRuleId, @message\n| sort @timestamp desc\n| limit 1000",
+    "LogGroupNames": {
+     "Fn::If": [
+      "HasWafLogGroup",
+      [
+       {
+        "Ref": "WafLogGroup"
+       }
+      ],
+      {
+       "Ref": "AWS::NoValue"
+      }
+     ]
+    }
+   }
+  },
+  "WafQueryBountyforgeWebWebBountyforgeHuntProbes": {
+   "Type": "AWS::Logs::QueryDefinition",
+   "Properties": {
+    "Name": "agentic-attack-detections/bountyforge/BountyForge hunt.py Probe in Web Server Logs (WAF)",
+    "QueryString": "# Log: AWS WAF logs (an aws-waf-logs-* log group)\nfilter (httpRequest.uri like /(?i)(?:\\/api\\/v1\\/users\\/id$|\\/api\\/v1\\/orders\\/id$)/ or httpRequest.args like /(?i)(?:id=1'%20AND%20SLEEP\\(0\\)--$|id=1' AND SLEEP\\(0\\)--$)/)\n| display @timestamp, @logStream, httpRequest.clientIp, action, httpRequest.httpMethod, httpRequest.uri, httpRequest.args, terminatingRuleId, @message\n| sort @timestamp desc\n| limit 1000",
+    "LogGroupNames": {
+     "Fn::If": [
+      "HasWafLogGroup",
+      [
+       {
+        "Ref": "WafLogGroup"
+       }
+      ],
+      {
+       "Ref": "AWS::NoValue"
+      }
+     ]
+    }
+   }
+  },
+  "WafQueryBountyforgeWebWebBountyforgeUserAgent": {
+   "Type": "AWS::Logs::QueryDefinition",
+   "Properties": {
+    "Name": "agentic-attack-detections/bountyforge/BountyForge User Agent in Web Server Logs (WAF)",
+    "QueryString": "# Log: AWS WAF logs (an aws-waf-logs-* log group)\nfilter @message like /(?i)\"name\":\\s*\"(?i:user\\-agent)\",\\s*\"value\":\\s*\"BountyForge\\/(?:[^\"\\\\]|\\\\.)*/\n| display @timestamp, @logStream, httpRequest.clientIp, action, httpRequest.httpMethod, httpRequest.uri, httpRequest.args, terminatingRuleId, @message\n| sort @timestamp desc\n| limit 1000",
     "LogGroupNames": {
      "Fn::If": [
       "HasWafLogGroup",

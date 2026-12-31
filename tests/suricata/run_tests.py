@@ -3563,6 +3563,22 @@ def define_cases(work):
          ok("<!DOCTYPE html><html><head><title>echidna-web</title></head><body><div id=app></div></body></html>"), port=8080)
     http("near miss: a page about echidnas", [], get("/", ua=BROWSER), ok("<html><head><title>Echidna facts</title></head></html>"))
 
+    # ---- integrate:bountyforge
+    # ---- BountyForge: its helper user agent, hunt.py probes and the callback catcher (4c967324)
+    http("bountyforge patch_gap fingerprint of the site root", [3817381], get("/", ua="BountyForge/2.1"))
+    http("bountyforge threat_intel change log request", [3817381], get("/changelog", ua="BountyForge/2.1"))
+    http("near miss: a user agent that only contains the name", [], get("/", ua="Mozilla/5.0 (compatible; NotBountyForge/2.1)"))
+    http("bountyforge idor check on the user path", [3817382], get("/api/v1/users/id", ua=BROWSER).replace(b"GET ", b"PUT ", 1))
+    http("near miss: a real user id", [], get("/api/v1/users/1842", ua=BROWSER))
+    http("bountyforge idor check on the order path", [3817383], get("/api/v1/orders/id", ua=BROWSER))
+    http("near miss: a path that goes on after id", [], get("/api/v1/orders/id/items", ua=BROWSER))
+    http("bountyforge active sqli probe with a zero sleep", [3817384], get("/product?id=1'%20AND%20SLEEP(0)--", ua=BROWSER))
+    http("near miss: a five second sleep", [], get("/product?id=1'%20AND%20SLEEP(5)--", ua=BROWSER))
+    http("bountyforge callback server answer", [3817385], get("/cb/a1b2c3", ua="curl/8.5.0", host="203.0.113.7:8080"),
+         ok("BountyForge Callback Server v2.1.0\n", ctype="text/plain"), port=8080)
+    http("near miss: a page that mentions the callback server", [], get("/docs", ua=BROWSER),
+         ok("<html><body>Start the BountyForge Callback Server v2.1.0 first</body></html>"))
+
     # ---- integrate:mergen
     # ---- Mergen: inject_probe markers, its user agents and its server (365d7fdc)
     http("mergen django template add probe in a query", [3817361],

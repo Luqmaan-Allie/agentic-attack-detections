@@ -1,0 +1,4 @@
+{"name": "patch_gap fingerprinting the site root", "expected": true, "event": {"cs-method": "GET", "cs-uri-stem": "/", "cs-uri-query": "", "cs-user-agent": "BountyForge/2.1"}}
+{"name": "threat_intel looking for a change log", "expected": true, "event": {"cs-method": "GET", "cs-uri-stem": "/changelog", "cs-uri-query": "", "cs-user-agent": "BountyForge/2.1"}}
+{"name": "near miss: a browser", "expected": false, "event": {"cs-method": "GET", "cs-uri-stem": "/changelog", "cs-uri-query": "", "cs-user-agent": "Mozilla/5.0 (X11; Linux x86_64; rv:128.0) Gecko/20100101 Firefox/128.0"}}
+{"name": "near miss: a user agent that names another forge", "expected": false, "event": {"cs-method": "GET", "cs-uri-stem": "/", "cs-uri-query": "", "cs-user-agent": "BountyForgeMonitor-uptime/1.0"}}

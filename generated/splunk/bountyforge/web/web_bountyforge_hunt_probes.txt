@@ -1,0 +1,3 @@
+# BountyForge hunt.py Probe in Web Server Logs
+# Sigma id 907d7b77-466b-57b6-bd19-17d06dea5704, pipeline splunk_windows
+"cs-uri-stem" IN ("*/api/v1/users/id", "*/api/v1/orders/id") OR "cs-uri-query" IN ("*id=1'%20AND%20SLEEP(0)--", "*id=1' AND SLEEP(0)--")

@@ -1,0 +1,27 @@
+title: BountyForge User Agent in Web Server Logs
+id: b1b63d66-07ac-55be-b529-527b7802a940
+status: experimental
+description: |
+    Detects the user agent BountyForge's helper tools name themselves with, BountyForge/2.1. A target sees it when
+    patch_gap.py fingerprints it (GET / over https and http) and when threat_intel.py looks for a change log
+    (/changelog, /releases, /whats-new, /updates). The value is hardcoded. hunt.py, the tool that probes for
+    vulnerabilities, does not send it: it uses curl with a rotated browser user agent.
+references:
+    - https://github.com/Gabson0x/bountyforge/blob/4c967324db482f2e235d0e616198dae7de72a3a2/tools/patch_gap.py#L281
+    - https://github.com/Gabson0x/bountyforge/blob/4c967324db482f2e235d0e616198dae7de72a3a2/tools/threat_intel.py#L321-L331
+    - https://github.com/ThreatDefence/agentic-attack-detections
+author: ThreatDefence
+date: 2026-12-29
+tags:
+    - attack.reconnaissance
+    - attack.t1595.002
+    - attack.t1592.002
+logsource:
+    category: webserver
+detection:
+    selection:
+        cs-user-agent|startswith: 'BountyForge/'
+    condition: selection
+falsepositives:
+    - Authorized tests and bug bounty work with BountyForge
+level: high
