@@ -6,7 +6,7 @@
 Needs Elasticsearch and Kibana 9.x (lab/lab.sh up elastic starts both) and the elastic user's password in
 ELASTIC_PASSWORD. The test:
 
-1. Installs the Azure, AWS, Microsoft 365, System and Auditd integrations' assets through Fleet (index templates and ingest pipelines;
+1. Installs the Azure, AWS, Microsoft 365, System, Auditd and Kubernetes integrations' assets through Fleet (index templates and ingest pipelines;
    no agent), so the test records are parsed by the same pipelines as real data.
 2. Fills the decoy-assets lookup index with the test decoys, in the form `decoy.py export --elastic` writes.
 3. Sends the raw records of decoys/tests/siem_events.py into the integrations' data streams (namespace decoystest).
@@ -37,7 +37,7 @@ import decoy  # noqa: E402
 
 DATASET = {"signin": "azure.signinlogs", "audit": "azure.auditlogs", "activity": "azure.activitylogs",
            "resource": "azure.platformlogs", "cloudtrail": "aws.cloudtrail", "o365": "o365.audit",
-           "windows": "system.security", "linux": "auditd.log"}
+           "windows": "system.security", "linux": "auditd.log", "kubernetes": "kubernetes.audit_logs", "aks": "kubernetes.audit_logs"}
 NAMESPACE = "decoystest"
 failures = []
 
@@ -77,7 +77,7 @@ def esql(es, query):
 
 
 def install_integrations(kb):
-    for pkg in ("azure", "aws", "o365", "system", "auditd"):
+    for pkg in ("azure", "aws", "o365", "system", "auditd", "kubernetes"):
         res = kb.call("POST", f"/api/fleet/epm/packages/{pkg}", {"force": True})
         if "_error" in res:
             fail(f"installing the {pkg} integration: {res['_body'][:300]}")
@@ -107,8 +107,9 @@ def send(es, records):
     lines = []
     for src, r in records:
         # What each input hands its pipeline: the Windows event as the agent's winlog input parses it, the audit.log
-        # line, or the JSON record as a message.
+        # line, the audit event its JSON parser puts under kubernetes.audit, or the JSON record as a message.
         body = {"o365audit": r} if src == "o365" else r if src == "windows" else \
+            {"kubernetes": {"audit": r}} if src == "kubernetes" else \
             {"message": S.auditd_line(r)} if src == "linux" else {"message": json.dumps(r)}
         lines.append(json.dumps({"create": {"_index": f"logs-{DATASET[src]}-{NAMESPACE}"}}))
         lines.append(json.dumps(body))
@@ -192,7 +193,7 @@ def main():
     pw = os.environ.get("ELASTIC_PASSWORD") or sys.exit("set ELASTIC_PASSWORD")
     es, kb = Api(args.es, pw), Api(args.kibana, pw, kibana=True)
     now = dt.datetime.now(dt.timezone.utc)
-    rows, records, expected = S.cases(now)
+    rows, records, expected = S.add_cases(S.cases(now), S.aks_cases(now))
     if not args.no_kibana:  # with --no-kibana the integrations must be installed already
         install_integrations(kb)
     load_decoys(es, rows)

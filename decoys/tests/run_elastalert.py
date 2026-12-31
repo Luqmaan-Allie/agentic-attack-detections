@@ -40,7 +40,7 @@ import siem_events as S  # noqa: E402
 import decoy  # noqa: E402
 
 PREFIX = "decoystest-"
-SOURCES = ("signin", "audit", "resource", "activity", "cloudtrail", "o365", "windows", "linux")
+SOURCES = ("signin", "audit", "resource", "activity", "cloudtrail", "o365", "windows", "linux", "kubernetes")
 WRITEBACK = "decoystest-elastalert"
 failures = []
 
@@ -61,9 +61,9 @@ def call(url, method="GET", body=None, raw=None, ctype="application/json"):
 
 
 def record_time(r):
-    """The record's own time, to the second: Azure's time, CloudTrail's eventTime, Microsoft 365's CreationTime or the
-    Beats' @timestamp."""
-    return (r.get("time") or r.get("eventTime") or r.get("CreationTime") or r["@timestamp"])[:19] + "Z"
+    """The record's own time, to the second: Azure's time, CloudTrail's eventTime, Microsoft 365's CreationTime,
+    Kubernetes' stageTimestamp or the Beats' @timestamp."""
+    return (r.get("time") or r.get("eventTime") or r.get("CreationTime") or r.get("stageTimestamp") or r["@timestamp"])[:19] + "Z"
 
 
 def send(url, records):
@@ -102,12 +102,8 @@ def main():
     print(f"opensearch {info['version']['number']}")
 
     now = dt.datetime.now(dt.timezone.utc)
-    rows, records, expected = S.cases(now)
     # This rule set also reads the Microsoft 365 audit log for the honey user and directory rules.
-    more_rows, more_records, more_expected = S.m365_audit_cases(now)
-    rows, records = rows + more_rows, records + more_records
-    for stem, ids in more_expected.items():
-        expected[stem] = expected[stem] + ids
+    rows, records, expected = S.add_cases(S.cases(now), S.m365_audit_cases(now))
     send(url, records)
 
     with tempfile.TemporaryDirectory() as tmp:
