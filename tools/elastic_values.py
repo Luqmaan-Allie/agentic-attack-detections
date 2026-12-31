@@ -1,6 +1,6 @@
 """Make Sigma values match in Elasticsearch the way Sigma means them.
 
-Three gaps between Sigma and Elasticsearch, closed for the ECS pipeline in convert.py (Lucene and ES|QL):
+Four gaps between Sigma and Elasticsearch, closed for the ECS pipeline in convert.py (Lucene and ES|QL):
 
 - Regular expressions. Sigma regexes are Python-style searches: unanchored, with ^ and $ anchors and \\d, \\w and
   \\s classes (\\s becomes a space). Elasticsearch (query_string /re/ and ES|QL RLIKE) uses Lucene regexes, which must match the whole
@@ -10,6 +10,9 @@ Three gaps between Sigma and Elasticsearch, closed for the ECS pipeline in conve
 - CloudTrail request parameters. Elastic's AWS integration writes them as one string, {name=value, other={name=value}},
   so a test on requestParameters.<name> becomes a regex on that string. The integration's flattened copy keeps the names,
   but Elasticsearch has no wildcard or regex search on it, and ES|QL cannot name its sub-fields.
+- Kubernetes pod specs. Containers and volumes are lists, and ES|QL's == is never true on a field with several values. The
+  integration also stores volumes.hostPath flattened, so ES|QL has no column for its path. Lucene handles both, so
+  esql_kubernetes_lists() hands those two tests to it with QSTR.
 """
 import re
 from dataclasses import dataclass
@@ -314,3 +317,17 @@ def esql_request_parameter_count(query):
                "REPLACE(aws.cloudtrail.request_parameters, \"" + value + "\", \"$3\"), null) ")
     query = query.replace(match.group(0), "count_distinct(counted_request_parameter)")
     return query.replace("| stats ", extract + "| stats ", 1)
+
+
+POD_SPEC = r"kubernetes\.audit\.requestObject\.spec\."
+PRIVILEGED = re.compile(rf"({POD_SPEC}containers\.securityContext\.privileged)==(true|false)")
+HOST_PATH = re.compile(rf'({POD_SPEC}volumes\.hostPath\.path) like "\*/\*"')
+
+
+def esql_kubernetes_lists(query):
+    """Test the container and volume fields of a Kubernetes pod spec with QSTR, which looks at every value of a list."""
+    query = PRIVILEGED.sub(r'qstr("\1:\2")', query)
+    query = HOST_PATH.sub(lambda m: f'qstr("{m.group(1)}:*\\\\/*")', query)
+    if re.search(r'(?<!")' + POD_SPEC + r"(containers|volumes)\.", query):
+        raise ValueError("a test on a Kubernetes container or volume field has no ES|QL form that reads every value")
+    return query
