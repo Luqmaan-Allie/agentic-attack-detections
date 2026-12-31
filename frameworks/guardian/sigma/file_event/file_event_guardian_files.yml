@@ -31,14 +31,23 @@ detection:
             - '/.guardian/kb/kb.sqlite3'
             - '/.guardian/ranker.pkl'
             - '/tmp/guardian_ffuf_wordlist.txt'
+            - '\.guardian\guardian.yaml'
+            - '\.guardian\.env'
+            - '\.guardian\kb\kb.sqlite3'
+            - '\.guardian\ranker.pkl'
+            - '\tmp\guardian_ffuf_wordlist.txt'
     selection_ai_audit:
         # utils/logger.py:49,60 at 51864a81
-        TargetFilename|endswith: '/logs/ai_audit.log'
+        TargetFilename|endswith:
+            - '/logs/ai_audit.log'
+            - '\logs\ai_audit.log'
     selection_session_name:
         # core/workflow.py:847-857, core/memory.py:90 at 51864a81
         TargetFilename|contains:
             - '/reports/session_'
             - '/reports/.session_'
+            - '\reports\session_'
+            - '\reports\.session_'
     selection_session_ext:
         TargetFilename|endswith:
             - '.json'

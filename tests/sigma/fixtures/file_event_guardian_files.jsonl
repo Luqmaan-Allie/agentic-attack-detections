@@ -6,3 +6,9 @@
 {"name": "ffuf fallback wordlist", "expected": true, "event": {"TargetFilename": "/tmp/guardian_ffuf_wordlist.txt"}}
 {"name": "a report that is not a session", "expected": false, "event": {"TargetFilename": "/home/op/guardian-cli/reports/report_20261126_101500.md"}}
 {"name": "an unrelated .env", "expected": false, "event": {"TargetFilename": "/home/op/project/.env"}}
+{"name": "home folder config on Windows", "expected": true, "event": {"TargetFilename": "C:\\Users\\user\\.guardian\\guardian.yaml"}}
+{"name": "home folder key file on Windows", "expected": true, "event": {"TargetFilename": "C:\\Users\\user\\.guardian\\.env"}}
+{"name": "AI decision audit log on Windows", "expected": true, "event": {"TargetFilename": "C:\\work\\guardian\\logs\\ai_audit.log"}}
+{"name": "session checkpoint on Windows", "expected": true, "event": {"TargetFilename": "C:\\work\\guardian\\reports\\session_20261126_101500.json"}}
+{"name": "near miss: an unrelated Windows .env", "expected": false, "event": {"TargetFilename": "C:\\Users\\user\\project\\.env"}}
+{"name": "near miss: a Windows report that is not a session", "expected": false, "event": {"TargetFilename": "C:\\work\\guardian\\reports\\report_20261126_101500.md"}}

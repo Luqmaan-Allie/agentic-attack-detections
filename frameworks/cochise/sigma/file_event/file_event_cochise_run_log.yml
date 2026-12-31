@@ -17,10 +17,12 @@ logsource:
     category: file_event
 detection:
     selection_name:
-        TargetFilename|contains: '/logs/run-20'
+        TargetFilename|contains:
+            - '/logs/run-20'
+            - '\logs\run-20'
         TargetFilename|endswith: '.json'
     selection_exact:
-        TargetFilename|re: '/logs/run-\d{8}-\d{6}\.json$'
+        TargetFilename|re: '[/\\]logs[/\\]run-\d{8}-\d{6}\.json$'
     selection_proc:
         Image|contains: 'python'
     condition: all of selection_*
