@@ -216,6 +216,32 @@ class ActiveIndicatorTests(unittest.TestCase):
                 i += 1
         self.assertEqual(bad, [], "STIX LIKE patterns must escape _ and % in indicator values")
 
+    def test_stix_cidr_range_uses_issubset_not_equality(self):
+        # Equality on a range only matches the identical subnet string, so a host inside
+        # 192.0.2.0/24 would never match. ISSUBSET matches the host; a single address keeps "=".
+        rows = [
+            record("192.0.2.0/24"),
+            record("192.0.2.1"),
+            record("2001:db8::/32", kind="ipv6"),
+        ]
+        feeds.stix(rows)
+        bundle = json.loads(self.output("feeds/stix2.1-bundle.json"))
+        patterns = {o["pattern"] for o in bundle["objects"] if o["type"] == "indicator"}
+        self.assertEqual(patterns, {
+            "[ipv4-addr:value ISSUBSET '192.0.2.0/24']",
+            "[ipv4-addr:value = '192.0.2.1']",
+            "[ipv6-addr:value ISSUBSET '2001:db8::/32']",
+        })
+
+    def test_committed_stix_cidr_range_uses_issubset(self):
+        bundle = json.loads((self.original_root / "feeds" / "stix2.1-bundle.json").read_text(encoding="utf-8"))
+        ranged = [o["pattern"] for o in bundle["objects"] if o.get("type") == "indicator"
+                  and ("ipv4-addr:value" in o.get("pattern", "") or "ipv6-addr:value" in o.get("pattern", ""))
+                  and "/" in o["pattern"]]
+        self.assertTrue(ranged, "the committed bundle should carry the 92.255.57.0/24 range")
+        for pattern in ranged:
+            self.assertIn(" ISSUBSET '", pattern)
+
     def test_stix_validity_ends_after_it_starts(self):
         # STIX 2.1 requires valid_until later than valid_from. An address can expire before it is reported (VPN exits
         # used on two days and published days later); its validity then ends on the review date, as in the feeds.
