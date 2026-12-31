@@ -1,6 +1,6 @@
 {
  "type": "bundle",
- "id": "bundle--f41f2fe1-ad85-5a46-aaca-2ef152391b5f",
+ "id": "bundle--c8cd14cf-11d6-5c18-9723-044db945b12e",
  "objects": [
   {
    "type": "identity",
@@ -1315,7 +1315,7 @@
     "@openhack/local",
     "OpenHack Agent"
    ],
-   "description": "Open-source tool from openhackai/OpenHack (May 2026) shipped under one name as two programs: v0.x, the MIT Python package openhack on PyPI (0.2.4), a terminal pentest agent that drives nmap, sqlmap, nuclei and shell commands, writes __openhack_test_ canary rows into target databases and makes targets call back to the vendor collector oob.openhack.com through the hosted gateway api.openhack.com; and v2, an AGPL Bun source-code scanner with a loopback-only dashboard on 127.0.0.1:6969 that reuses Claude Code or Codex logins and sends nothing to targets; no public report of use in an intrusion.",
+   "description": "Open-source tool from openhackai/OpenHack (May 2026) shipped under one name as two programs: v0.x, the MIT Python package openhack on PyPI (0.2.4), a terminal pentest agent that drives nmap, sqlmap, nuclei and shell commands, writes __openhack_test_ canary rows into target databases and makes targets call back to the vendor collector oob.openhack.com through the hosted gateway api.openhack.com; and v2, an AGPL Bun source-code scanner with a loopback-only dashboard on 127.0.0.1:6969 that reuses Claude Code or Codex logins and sends nothing to targets, to which a pentest harness was added in December 2026 that marks its requests with the X-OpenHack-Engagement header; no public report of use in an intrusion.",
    "tool_types": [
     "exploitation",
     "vulnerability-scanning"
@@ -1467,6 +1467,22 @@
     "echidna-web"
    ],
    "description": "Open-source Node.js penetration test collaboration tool (Echidna-Pentest/Echidna, July 2023, Apache-2.0) that holds testers' bash shells on its host, parses tool output into a shared target tree and has an LLM agent suggest or run the next command; its API on 8888 has no authentication; no public report of use in an intrusion.",
+   "tool_types": [
+    "exploitation",
+    "vulnerability-scanning"
+   ]
+  },
+  {
+   "type": "tool",
+   "spec_version": "2.1",
+   "id": "tool--1f2ef6c6-2c56-5219-889e-476c23464495",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "name": "BountyForge",
+   "aliases": [
+    "Gabson0x/bountyforge"
+   ],
+   "description": "Open-source bug bounty and security-audit skill for Claude Code (Gabson0x/bountyforge, v4.2.0, December 2026): markdown method for web, API and smart-contract testing, Python helper tools that probe targets, match disclosed vulnerabilities to them and write proofs of concept, and an MCP server over stdio; no public report of use in an intrusion.",
    "tool_types": [
     "exploitation",
     "vulnerability-scanning"
@@ -13206,6 +13222,43 @@
    "modified": "2026-11-21T00:00:00.000Z",
    "relationship_type": "indicates",
    "source_ref": "indicator--2883d7cb-1c38-5dd2-b4b1-c242f9fea56e",
+   "target_ref": "tool--e3b4336d-c8be-5dd0-a623-8b4af5bc69b4"
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--12088c6d-644a-5542-8dde-b27ce5fe9e52",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "created_by_ref": "identity--cfb32124-d0d1-5d3a-8537-b5b8d8c30a0d",
+   "name": "Strix user_agent: git/strix",
+   "description": "User agent of the request Strix releases v0.8.0 to v1.4.0 send to decide whether a target URL is a git repository: GET <target>/info/refs?service=git-upload-pack (strix/interface/utils.py:1055-1057 at v1.3.0). Release v1.5.0 and later send git/2.43.0 there, which a real git client can also send. Reported by Review of the Strix source code.",
+   "indicator_types": [
+    "malicious-activity"
+   ],
+   "pattern": "[network-traffic:extensions.'http-request-ext'.request_header.'User-Agent' = 'git/strix']",
+   "pattern_type": "stix",
+   "valid_from": "2026-07-22T00:00:00Z",
+   "confidence": 85,
+   "labels": [
+    "strix",
+    "high"
+   ],
+   "external_references": [
+    {
+     "source_name": "Review of the Strix source code",
+     "url": "https://github.com/usestrix/strix/blob/8ec54d9e2bd4f4c3b87afcdfdd6e9819f9964d30/strix/interface/utils.py#L1055-L1057"
+    }
+   ]
+  },
+  {
+   "type": "relationship",
+   "spec_version": "2.1",
+   "id": "relationship--39aff691-4e84-5713-980b-4777f4b167ef",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "relationship_type": "indicates",
+   "source_ref": "indicator--12088c6d-644a-5542-8dde-b27ce5fe9e52",
    "target_ref": "tool--e3b4336d-c8be-5dd0-a623-8b4af5bc69b4"
   },
   {
@@ -39270,6 +39323,117 @@
   {
    "type": "indicator",
    "spec_version": "2.1",
+   "id": "indicator--ac441881-d5c2-5c38-9275-ed8cf56c1fab",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "created_by_ref": "identity--cfb32124-d0d1-5d3a-8537-b5b8d8c30a0d",
+   "name": "OpenHack user_agent: Mozilla/5.0 (compatible; security-assessment)",
+   "description": "Exact user agent of the mapping probe in the OpenHack v2 pentest harness (a python-requests session), sent while it crawls and fuzzes a target. Short and generic in shape, so match it exactly. Reported by Review of the OpenHack source code.",
+   "indicator_types": [
+    "malicious-activity"
+   ],
+   "pattern": "[network-traffic:extensions.'http-request-ext'.request_header.'User-Agent' = 'Mozilla/5.0 (compatible; security-assessment)']",
+   "pattern_type": "stix",
+   "valid_from": "2026-12-24T00:00:00Z",
+   "confidence": 85,
+   "labels": [
+    "openhack",
+    "high"
+   ],
+   "external_references": [
+    {
+     "source_name": "Review of the OpenHack source code",
+     "url": "https://github.com/openhackai/OpenHack/blob/b969e92ef10d85e7d09cd8c68bdb72fb4bdd1176/src/harnesses/pentest/engine/src/ph4/assets/recon_probe.py#L73"
+    }
+   ]
+  },
+  {
+   "type": "relationship",
+   "spec_version": "2.1",
+   "id": "relationship--eb2fbe40-3d26-5c37-9c6d-54679cadaf98",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "relationship_type": "indicates",
+   "source_ref": "indicator--ac441881-d5c2-5c38-9275-ed8cf56c1fab",
+   "target_ref": "tool--f9e9b6e3-ec3e-556c-84ff-fd78f75869a1"
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--5e390f2b-3c8c-5d18-ab8d-15bc9fefcc28",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "created_by_ref": "identity--cfb32124-d0d1-5d3a-8537-b5b8d8c30a0d",
+   "name": "OpenHack uri_string: /ph4-",
+   "description": "Start of the not-found calibration paths the OpenHack v2 pentest harness mapping probe requests: /ph4-<10 hex>, /api/ph4-<10 hex>, /ph4-<8 hex>/<8 hex> and <prefix>/ph4-<10 hex>, with random hex from os.urandom. Match with the hex, for example /ph4-[0-9a-f]{10}$, not the prefix alone. Reported by Review of the OpenHack source code.",
+   "indicator_types": [
+    "malicious-activity"
+   ],
+   "pattern": "[url:value LIKE '%/ph4-%']",
+   "pattern_type": "stix",
+   "valid_from": "2026-12-24T00:00:00Z",
+   "confidence": 60,
+   "labels": [
+    "openhack",
+    "medium"
+   ],
+   "external_references": [
+    {
+     "source_name": "Review of the OpenHack source code",
+     "url": "https://github.com/openhackai/OpenHack/blob/b969e92ef10d85e7d09cd8c68bdb72fb4bdd1176/src/harnesses/pentest/engine/src/ph4/assets/recon_probe.py#L139"
+    }
+   ]
+  },
+  {
+   "type": "relationship",
+   "spec_version": "2.1",
+   "id": "relationship--38a1f901-9cd4-586f-810b-64fd0c7ecbec",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "relationship_type": "indicates",
+   "source_ref": "indicator--5e390f2b-3c8c-5d18-ab8d-15bc9fefcc28",
+   "target_ref": "tool--f9e9b6e3-ec3e-556c-84ff-fd78f75869a1"
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--f732e3f1-c072-560b-9fc8-6d0d0805ce63",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "created_by_ref": "identity--cfb32124-d0d1-5d3a-8537-b5b8d8c30a0d",
+   "name": "OpenHack domain: telemetry.openhack.com",
+   "description": "Collector for the one install event and the update events of OpenHack v2 (https://telemetry.openhack.com/v1/event), turned off with OPENHACK_TELEMETRY=0 or DO_NOT_TRACK=1. A host that contacts it installed or updated OpenHack. Vendor service; context only. Reported by Review of the OpenHack source code.",
+   "indicator_types": [
+    "anomalous-activity"
+   ],
+   "pattern": "[domain-name:value = 'telemetry.openhack.com']",
+   "pattern_type": "stix",
+   "valid_from": "2026-12-24T00:00:00Z",
+   "confidence": 30,
+   "labels": [
+    "openhack",
+    "low"
+   ],
+   "external_references": [
+    {
+     "source_name": "Review of the OpenHack source code",
+     "url": "https://github.com/openhackai/OpenHack/blob/b969e92ef10d85e7d09cd8c68bdb72fb4bdd1176/src/core/telemetry.ts#L14"
+    }
+   ]
+  },
+  {
+   "type": "relationship",
+   "spec_version": "2.1",
+   "id": "relationship--b2eb17d6-7a8c-5ca9-a23f-03668fd21ae5",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "relationship_type": "indicates",
+   "source_ref": "indicator--f732e3f1-c072-560b-9fc8-6d0d0805ce63",
+   "target_ref": "tool--f9e9b6e3-ec3e-556c-84ff-fd78f75869a1"
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
    "id": "indicator--a4c1ed07-f8f9-506d-8d39-34cc6b182e83",
    "created": "2026-11-21T00:00:00.000Z",
    "modified": "2026-11-21T00:00:00.000Z",
@@ -43765,6 +43929,117 @@
    "relationship_type": "indicates",
    "source_ref": "indicator--b55037a4-e5e5-55da-973c-f5c73f5c115c",
    "target_ref": "tool--31088d5c-8363-5b8c-be33-f7d64073c0d6"
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--06a16cd4-de6d-5864-94d3-c989881d94fc",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "created_by_ref": "identity--cfb32124-d0d1-5d3a-8537-b5b8d8c30a0d",
+   "name": "BountyForge user_agent: BountyForge/2.1",
+   "description": "Exact user agent of BountyForge's patch-gap, threat-intel and retest tools (urllib). A target sees it on GET / over https and http when patch_gap.py fingerprints it (tools/patch_gap.py:280-281) and on GET /changelog, /releases, /whats-new and /updates (tools/threat_intel.py:321-331). The operator's proxy sees it on requests to NVD, Exploit-DB, Packet Storm, the GitHub API and HackerOne. hunt.py does not send it: it uses curl with a rotated browser user agent. Reported by Review of the BountyForge source code.",
+   "indicator_types": [
+    "malicious-activity"
+   ],
+   "pattern": "[network-traffic:extensions.'http-request-ext'.request_header.'User-Agent' = 'BountyForge/2.1']",
+   "pattern_type": "stix",
+   "valid_from": "2026-12-20T00:00:00Z",
+   "confidence": 85,
+   "labels": [
+    "bountyforge",
+    "high"
+   ],
+   "external_references": [
+    {
+     "source_name": "Review of the BountyForge source code",
+     "url": "https://github.com/Gabson0x/bountyforge/blob/4c967324db482f2e235d0e616198dae7de72a3a2/tools/patch_gap.py#L281"
+    }
+   ]
+  },
+  {
+   "type": "relationship",
+   "spec_version": "2.1",
+   "id": "relationship--dbf7cd69-94cb-58c4-8967-97348d8d134d",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "relationship_type": "indicates",
+   "source_ref": "indicator--06a16cd4-de6d-5864-94d3-c989881d94fc",
+   "target_ref": "tool--1f2ef6c6-2c56-5219-889e-476c23464495"
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--66b7fe3c-27b4-5b8f-9a0a-698fac948bb3",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "created_by_ref": "identity--cfb32124-d0d1-5d3a-8537-b5b8d8c30a0d",
+   "name": "BountyForge uri_string: /api/v1/users/id",
+   "description": "Path BountyForge's hunt.py requests with GET, PUT and DELETE in its IDOR check, part of a default run. The list holds /api/v1/users/{id} and curl expands the braces, so the last segment arrives as the literal word id (tools/hunt.py:351,355-356,443). Match the end of the path, and see whether your application has a real path of that name. Reported by Review of the BountyForge source code.",
+   "indicator_types": [
+    "malicious-activity"
+   ],
+   "pattern": "[url:value LIKE '%/api/v1/users/id%']",
+   "pattern_type": "stix",
+   "valid_from": "2026-12-20T00:00:00Z",
+   "confidence": 60,
+   "labels": [
+    "bountyforge",
+    "medium"
+   ],
+   "external_references": [
+    {
+     "source_name": "Review of the BountyForge source code",
+     "url": "https://github.com/Gabson0x/bountyforge/blob/4c967324db482f2e235d0e616198dae7de72a3a2/tools/hunt.py#L355-L356"
+    }
+   ]
+  },
+  {
+   "type": "relationship",
+   "spec_version": "2.1",
+   "id": "relationship--4c2c51c1-c528-51f1-9171-ab89cc435913",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "relationship_type": "indicates",
+   "source_ref": "indicator--66b7fe3c-27b4-5b8f-9a0a-698fac948bb3",
+   "target_ref": "tool--1f2ef6c6-2c56-5219-889e-476c23464495"
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--05c6ae7e-19b1-55eb-8e27-91f0dc0422e0",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "created_by_ref": "identity--cfb32124-d0d1-5d3a-8537-b5b8d8c30a0d",
+   "name": "BountyForge uri_string: /api/v1/orders/id",
+   "description": "Path BountyForge's hunt.py requests with GET in its IDOR check, part of a default run: /api/v1/orders/{id} with the braces expanded by curl, so the last segment is the literal word id (tools/hunt.py:353,443). Match the end of the path. Reported by Review of the BountyForge source code.",
+   "indicator_types": [
+    "malicious-activity"
+   ],
+   "pattern": "[url:value LIKE '%/api/v1/orders/id%']",
+   "pattern_type": "stix",
+   "valid_from": "2026-12-20T00:00:00Z",
+   "confidence": 60,
+   "labels": [
+    "bountyforge",
+    "medium"
+   ],
+   "external_references": [
+    {
+     "source_name": "Review of the BountyForge source code",
+     "url": "https://github.com/Gabson0x/bountyforge/blob/4c967324db482f2e235d0e616198dae7de72a3a2/tools/hunt.py#L353"
+    }
+   ]
+  },
+  {
+   "type": "relationship",
+   "spec_version": "2.1",
+   "id": "relationship--85815f8e-b596-58bc-a249-2e4ad3688753",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "relationship_type": "indicates",
+   "source_ref": "indicator--05c6ae7e-19b1-55eb-8e27-91f0dc0422e0",
+   "target_ref": "tool--1f2ef6c6-2c56-5219-889e-476c23464495"
   }
  ]
 }

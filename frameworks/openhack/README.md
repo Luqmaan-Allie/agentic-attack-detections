@@ -40,7 +40,7 @@ Out-of-band lookups to public services, attack tools started by an agent, model 
 
 ## Limits
 
-- The v2 source-code scanner sends nothing to targets; the v2 pentest harness, added on December 18, 2026, does, and only its target-side markers were reviewed here (see [source-code-signals.md](source-code-signals.md)). The scanner on a network it shows only as calls to the model provider (or, in subscription mode, the provider CLI's own traffic) and a one-time download from `install.openhack.com` and GitHub.
+- The v2 source-code scanner sends nothing to targets; the v2 pentest harness, added on December 18, 2026, does, and only its target-side markers were reviewed here (see [source-code-signals.md](source-code-signals.md)). On a network the scanner shows only as calls to the model provider (or, in subscription mode, the provider CLI's own traffic) and a one-time download from `install.openhack.com` and GitHub.
 - The canary rows and the out-of-band payload shapes come from v0.2.4's prompts; the model decides whether to follow them. `OOB_URL` moves the collector to any host.
 - v0.2.4's scanning goes through nmap, sqlmap, nuclei, httpx and curl with their own default user agents, which these strings do not cover.
 - Nothing listens beyond loopback, so there is no exposed console to search for.

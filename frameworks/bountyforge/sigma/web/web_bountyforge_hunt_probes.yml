@@ -3,7 +3,7 @@ id: 907d7b77-466b-57b6-bd19-17d06dea5704
 status: experimental
 description: |
     Detects two requests BountyForge's hunt.py sends. Its IDOR check, part of a default run, asks for
-    /api/v1/users/{907d7b77-466b-57b6-bd19-17d06dea5704} with GET, PUT and DELETE and /api/v1/orders/{907d7b77-466b-57b6-bd19-17d06dea5704} with GET; curl expands the braces, so the
+    /api/v1/users/{id} with GET, PUT and DELETE and /api/v1/orders/{id} with GET; curl expands the braces, so the
     path ends in the literal word id. With --active it sends the SQL injection probe id=1' AND SLEEP(0)--, percent-encoded
     by the tool as id=1'%20AND%20SLEEP(0)--. These requests carry a rotated browser user agent, not BountyForge's own.
 references:
