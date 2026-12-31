@@ -2,3 +2,6 @@
 {"name": "near miss: a run log with another name pattern", "expected": false, "event": {"TargetFilename": "/srv/app/logs/run-latest.json", "Image": "/usr/bin/python3"}}
 {"name": "near miss: the same name written by a copy tool", "expected": false, "event": {"TargetFilename": "/backup/cochise/logs/run-20261126-101500.json", "Image": "/usr/bin/rsync"}}
 {"name": "near miss: a text log with the date pattern", "expected": false, "event": {"TargetFilename": "/home/user/app/logs/run-20261126-101500.txt", "Image": "/usr/bin/python3"}}
+{"name": "the run log on Windows", "expected": true, "event": {"TargetFilename": "C:\\Users\\user\\cochise\\logs\\run-20261201-101500.json", "Image": "C:\\Users\\user\\cochise\\.venv\\Scripts\\python.exe"}}
+{"name": "near miss: a Windows run log with another name pattern", "expected": false, "event": {"TargetFilename": "C:\\Users\\user\\cochise\\logs\\run-latest.json", "Image": "C:\\Users\\user\\cochise\\.venv\\Scripts\\python.exe"}}
+{"name": "near miss: a Windows run log copied by another tool", "expected": false, "event": {"TargetFilename": "C:\\backup\\cochise\\logs\\run-20261201-101500.json", "Image": "C:\\Program Files\\7-Zip\\7z.exe"}}

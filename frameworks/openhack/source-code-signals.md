@@ -5,7 +5,9 @@ OpenHack ([openhackai/OpenHack](https://github.com/openhackai/OpenHack); reposit
 - **v2** (the current `main`, reviewed at `f94e153c` (`f94e153c5e6cc55218692ff6827ca1ac4e17e6a9`), November 23, 2026; release `v2.0.0`; AGPL-3.0-only from this commit, MIT before it). A Bun/TypeScript **source-code** scanner: it reads a local project, sends excerpts to a model and shows findings in a dashboard on `127.0.0.1:6969`. It sends nothing to a target. It is distributed as GitHub release archives through `install.openhack.com` and as the npm package name `@openhack/local` in `package.json` (whether that name is published on npm was not checked).
 - **v0.x** (the Python package `openhack` on PyPI, latest `0.2.4`, uploaded August 21, 2026; reviewed at tag `v0.2.4`, `8fdfdddf` (`8fdfdddffa1f493d21e3e6dd98d911e7c531b84b`)). A terminal pentest agent: besides source review it runs commands on the operator's host, drives nmap, sqlmap, nuclei, httpx and subfinder, writes canary rows into a target's database and makes targets call back to an out-of-band collector at `oob.openhack.com`. Its default model provider is the vendor's hosted gateway `api.openhack.com/v1`. The last Python commit on `main` (`6a0675eb`, October 16, 2026) differs from `v0.2.4` only in `config.py`, `setup.py` and `tui.py`. The README at `f94e153c` says the v2 installer does not install earlier releases, but `pip install openhack` still gets 0.2.4.
 
-File references marked **v2** are to `f94e153c`; those marked **v0.2.4** are to `8fdfdddf`.
+- **v2 pentest harness** (added to `main` on December 18, 2026 in `886bff2` (`886bff26e9b5b6ef49705d16b48f4e1a0ed98a5f`); reviewed at `b969e92e` (`b969e92ef10d85e7d09cd8c68bdb72fb4bdd1176`), December 24, 2026, after release `v2.1.1`). A Python engine under `src/harnesses/pentest/` that the v2 program starts in Docker containers to test a running target. This part does send requests to a target, and it marks them. Only its target-side markers, its container name and the v2 telemetry host were reviewed for this folder; the rest of the harness is not described here.
+
+File references marked **v2** are to `f94e153c`; those marked **v0.2.4** are to `8fdfdddf`; those marked **harness** are to `b969e92e`.
 
 **Fragility** says what it takes to remove a signal: *code* means editing OpenHack, *config* means an environment variable or setting, *operator* means a choice made at run time. *Code (prompt)* marks a string the system prompt asks for: removing it means editing OpenHack, but the model can also skip it on any run, so treat it as likely, not certain.
 
@@ -40,6 +42,18 @@ v2 sends nothing to targets. Everything in this table is v0.2.4.
 | Research fetch user agent | `web_fetch` and the keyless DuckDuckGo search send `Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0 Safari/537.36`. Real Chrome sends `Chrome/125.0.0.0`; the two-part version is the tell. The tool fetches any URL the model gives it, so a target page can receive it too | v0.2.4 `openhack/tools/web.py:34-37,150-172` | Code |
 | Scanner command lines | `nmap -sV -Pn -T4 --top-ports 1000 <target>` (or `-p <ports>`), `sqlmap -u <url> --batch --disable-coloring [--data ...] [--cookie ...]`, `nuclei -silent -jsonl -target <t> -no-color`, `httpx -silent -json -status-code -title -tech-detect -web-server -no-color`, `curl -sS -I -m 15 <url>`, `subfinder -silent -d <domain>`, `dig +short <name> <type>`. On the wire these are the tools' own default user agents and probes, which this folder does not cover (see `behaviors/`) | v0.2.4 `openhack/tools/recon.py:54,72-73,93,105-110,125,142,186` | Code |
 | Browser | Playwright headless Chromium with its default user agent; pages get a `data-openhack-ref` attribute on interactive elements, injected in the browser (not on the wire) | v0.2.4 `openhack/browser/runner.py:104-110,308-323` | Code |
+
+## Signals on the target side: the v2 pentest harness
+
+Everything in this table is the pentest harness at `b969e92e`. Nothing was run; the values are read from the code.
+
+| Signal | What it looks like | Code | Fragility |
+|---|---|---|---|
+| Engagement header | `X-OpenHack-Engagement: <uuid>` on the requests of a pentest. The code comment says the owner of a target can find, attribute and block the test by it. The egress proxy sets it on every plain-HTTP request, replacing any the agent set, and the sandbox's curl, Python HTTP clients, ffuf and browser are configured to send it. A request built by hand over a raw socket to an HTTPS target is the one case the code says neither covers | harness `src/harnesses/pentest/engine/src/ph4/marker.py:1-12,21`, `src/harnesses/pentest/engine/docker/egress_proxy.py:13,71` | Code |
+| Mapping probe user agent | `Mozilla/5.0 (compatible; security-assessment)`, set on the `requests` session of the mapping probe. Headers the owner asked for are added to the same session | harness `src/harnesses/pentest/engine/src/ph4/assets/recon_probe.py:73-75` | Code |
+| Not-found calibration paths | Before it crawls, the probe asks for paths that cannot exist: `/ph4-<10 hex>`, `/api/ph4-<10 hex>` and `/ph4-<8 hex>/<8 hex>`, and later `<prefix>/ph4-<10 hex>` under prefixes it found. The hex is random (`os.urandom`) | harness `src/harnesses/pentest/engine/src/ph4/assets/recon_probe.py:136-139,164,180` | Code |
+
+On the host that runs it, each job is a Docker container named `openhack-pentest-<job id>` (harness `src/harnesses/pentest/runner.ts:130`). v2 at this commit also sends one install event and one event per update to `https://telemetry.openhack.com/v1/event`, turned off with `OPENHACK_TELEMETRY=0` or `DO_NOT_TRACK=1` (harness `src/core/telemetry.ts:14,42-43`, `README.md:259-267`); the "no telemetry" statements elsewhere on this page describe `f94e153c`.
 
 ## Signals on a host that runs OpenHack
 

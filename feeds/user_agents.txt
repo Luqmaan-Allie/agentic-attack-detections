@@ -8,6 +8,7 @@ ARTEX-Assessment/1.0
 ARTEX-worker/1.0
 ArtEx/1.0
 AutoPT/1.0
+BountyForge/2.1
 CLPZ-ESC2/1.0
 CLPZ-IDOR/1.0
 CLPZ-PROF/1.0
@@ -62,6 +63,7 @@ Mozilla/5.0 (compatible; RedAmon-JsRecon/1.0)
 Mozilla/5.0 (compatible; RedAmon/4.7)
 Mozilla/5.0 (compatible; aiscan/1.0; +https://github.com/chainreactors/aiscan)
 Mozilla/5.0 (compatible; cyber/1.0; +https://github.com/chainreactors/cyber-harness)
+Mozilla/5.0 (compatible; security-assessment)
 Mozilla/5.0 (compatible; waf-response-analyzer/1.0)
 Mozilla/5.0 (recon-agent)
 Mozilla/5.0 (spa-api-recon spider)
@@ -130,6 +132,7 @@ decepticon-roe/1
 decepticon-telemetry/1.0
 deepseek-harness/0.0.1
 dm-edge
+git/strix
 lazyown-depconfuse/1.0
 mergen
 mergen/

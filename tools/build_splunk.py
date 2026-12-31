@@ -119,6 +119,7 @@ FRAMEWORKS = {
     "clpz": ("CLPZ", "#C0392B", "", "Private automated intrusion and fraud kit, known only from the telemetry of the intrusion where it was seen."),
     "autoredteam": ("AutoRedTeam", "#6B8E23", "", "Red team platform with a deterministic exploit engine and an autonomous agent in a Kali container."),
     "echidna": ("Echidna", "#8E6C8A", "8888", "Pentest collaboration server that holds testers' shells, with an unauthenticated API and LLM suggestions."),
+    "bountyforge": ("BountyForge", "#7A5C3E", "", "Bug bounty skill for Claude Code with helper tools that probe targets and write proofs of concept."),
     "mergen": ("Mergen", "#C9742E", "4096", "CyberStrike rebrand on OpenCode with injection probe markers and an autonomous campaign mode."),
     "prompt-packs": ("Offensive prompt packs", "#B0A8B9", "", "Skill files, subagents and jailbreak prompts that turn a coding agent into an attack tool."),
     "behaviors": ("AI agent behaviors", "#D9DEE5", "", "What points at an AI agent whatever the framework: agent CLIs running attack tools, model APIs, machine-speed bursts."),

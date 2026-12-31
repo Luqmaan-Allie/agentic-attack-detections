@@ -1,0 +1,5 @@
+{"name": "the IDOR check's PUT with the braces expanded", "expected": true, "event": {"cs-method": "PUT", "cs-uri-stem": "/api/v1/users/id", "cs-uri-query": "", "cs-user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"}}
+{"name": "the IDOR check's order request", "expected": true, "event": {"cs-method": "GET", "cs-uri-stem": "/api/v1/orders/id", "cs-uri-query": "", "cs-user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"}}
+{"name": "the active time-based probe", "expected": true, "event": {"cs-method": "GET", "cs-uri-stem": "/product", "cs-uri-query": "id=1'%20AND%20SLEEP(0)--", "cs-user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"}}
+{"name": "near miss: a real user id", "expected": false, "event": {"cs-method": "PUT", "cs-uri-stem": "/api/v1/users/1842", "cs-uri-query": "", "cs-user-agent": "Mozilla/5.0"}}
+{"name": "near miss: a five second sleep from another scanner", "expected": false, "event": {"cs-method": "GET", "cs-uri-stem": "/product", "cs-uri-query": "id=1'%20AND%20SLEEP(5)--", "cs-user-agent": "sqlmap/1.8"}}

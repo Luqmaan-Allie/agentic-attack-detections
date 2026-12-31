@@ -3451,6 +3451,10 @@ def define_cases(work):
          response=ok('{"app":"openhack","version":"2.0.0","home":"/home/user/.openhack","instanceId":"7d1f6a52-2c4e-4b8e-9a51-0c3e2f1d9b77","activeScans":0}', ctype="application/json;charset=utf-8"))
     http("near miss: another app's health answer", [], get("/api/health", host="127.0.0.1:6969"), client="int",
          response=ok('{"app":"openhack-site","version":"1.0.0"}', ctype="application/json"))
+    http("openhack pentest harness engagement header", [3813375],
+         get("/api/users", ua="python-requests/2.32.3", headers="X-OpenHack-Engagement: 7d1f6a52-2c4e-4b8e-9a51-0c3e2f1d9b77\r\n"))
+    http("near miss: another engagement header", [],
+         get("/api/users", ua="python-requests/2.32.3", headers="X-Engagement-Id: 7d1f6a52-2c4e-4b8e-9a51-0c3e2f1d9b77\r\n"))
 
     # ---- integrate:redai
     # RedAI: no Suricata rules, so no cases for define_cases() in tests/suricata/run_tests.py.
@@ -3558,6 +3562,22 @@ def define_cases(work):
     http("echidna web console page", [3817344], get("/", ua=BROWSER),
          ok("<!DOCTYPE html><html><head><title>echidna-web</title></head><body><div id=app></div></body></html>"), port=8080)
     http("near miss: a page about echidnas", [], get("/", ua=BROWSER), ok("<html><head><title>Echidna facts</title></head></html>"))
+
+    # ---- integrate:bountyforge
+    # ---- BountyForge: its helper user agent, hunt.py probes and the callback catcher (4c967324)
+    http("bountyforge patch_gap fingerprint of the site root", [3817381], get("/", ua="BountyForge/2.1"))
+    http("bountyforge threat_intel change log request", [3817381], get("/changelog", ua="BountyForge/2.1"))
+    http("near miss: a user agent that only contains the name", [], get("/", ua="Mozilla/5.0 (compatible; NotBountyForge/2.1)"))
+    http("bountyforge idor check on the user path", [3817382], get("/api/v1/users/id", ua=BROWSER).replace(b"GET ", b"PUT ", 1))
+    http("near miss: a real user id", [], get("/api/v1/users/1842", ua=BROWSER))
+    http("bountyforge idor check on the order path", [3817383], get("/api/v1/orders/id", ua=BROWSER))
+    http("near miss: a path that goes on after id", [], get("/api/v1/orders/id/items", ua=BROWSER))
+    http("bountyforge active sqli probe with a zero sleep", [3817384], get("/product?id=1'%20AND%20SLEEP(0)--", ua=BROWSER))
+    http("near miss: a five second sleep", [], get("/product?id=1'%20AND%20SLEEP(5)--", ua=BROWSER))
+    http("bountyforge callback server answer", [3817385], get("/cb/a1b2c3", ua="curl/8.5.0", host="203.0.113.7:8080"),
+         ok("BountyForge Callback Server v2.1.0\n", ctype="text/plain"), port=8080)
+    http("near miss: a page that mentions the callback server", [], get("/docs", ua=BROWSER),
+         ok("<html><body>Start the BountyForge Callback Server v2.1.0 first</body></html>"))
 
     # ---- integrate:mergen
     # ---- Mergen: inject_probe markers, its user agents and its server (365d7fdc)

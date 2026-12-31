@@ -1,0 +1,36 @@
+title: BountyForge hunt.py Probe in Web Server Logs
+id: 907d7b77-466b-57b6-bd19-17d06dea5704
+status: experimental
+description: |
+    Detects two requests BountyForge's hunt.py sends. Its IDOR check, part of a default run, asks for
+    /api/v1/users/{id} with GET, PUT and DELETE and /api/v1/orders/{id} with GET; curl expands the braces, so the
+    path ends in the literal word id. With --active it sends the SQL injection probe id=1' AND SLEEP(0)--, percent-encoded
+    by the tool as id=1'%20AND%20SLEEP(0)--. These requests carry a rotated browser user agent, not BountyForge's own.
+references:
+    - https://github.com/Gabson0x/bountyforge/blob/4c967324db482f2e235d0e616198dae7de72a3a2/tools/hunt.py#L349-L360
+    - https://github.com/Gabson0x/bountyforge/blob/4c967324db482f2e235d0e616198dae7de72a3a2/tools/hunt.py#L524
+    - https://github.com/ThreatDefence/agentic-attack-detections
+author: ThreatDefence
+date: 2026-12-29
+tags:
+    - attack.reconnaissance
+    - attack.t1595.002
+    - attack.initial-access
+    - attack.t1190
+logsource:
+    category: webserver
+detection:
+    selection_idor:
+        cs-uri-stem|endswith:
+            - '/api/v1/users/id'
+            - '/api/v1/orders/id'
+    selection_sqli:
+        cs-uri-query|endswith:
+            - "id=1'%20AND%20SLEEP(0)--"
+            - "id=1' AND SLEEP(0)--"
+    condition: 1 of selection_*
+falsepositives:
+    - Authorized tests and bug bounty work with BountyForge
+    - An application with a real path that ends in /users/id or /orders/id
+    - Another scanner that sends the same SQL injection string
+level: medium

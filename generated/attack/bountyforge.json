@@ -1,0 +1,86 @@
+{
+ "description": "10 rules from https://github.com/ThreatDefence/agentic-attack-detections, checked against ATT&CK 20.1. Score: the number of rules that name the technique.",
+ "domain": "enterprise-attack",
+ "gradient": {
+  "colors": [
+   "#ffe9e9",
+   "#dc2626"
+  ],
+  "maxValue": 5,
+  "minValue": 0
+ },
+ "hideDisabled": false,
+ "legendItems": [],
+ "links": [
+  {
+   "label": "Rules",
+   "url": "https://github.com/ThreatDefence/agentic-attack-detections"
+  }
+ ],
+ "name": "bountyforge",
+ "selectTechniquesAcrossTactics": true,
+ "showTacticsRow": true,
+ "techniques": [
+  {
+   "comment": "Suricata: 3817385 TD BountyForge callback server banner in a response",
+   "enabled": true,
+   "score": 1,
+   "showSubtechniques": true,
+   "techniqueID": "T1071.001"
+  },
+  {
+   "comment": "Sigma: BountyForge hunt.py Probe in Web Server Logs; Suricata: 3817384 TD BountyForge hunt.py active SQL injection probe (SLEEP(0))",
+   "enabled": true,
+   "score": 2,
+   "showSubtechniques": true,
+   "techniqueID": "T1190"
+  },
+  {
+   "comment": "YARA: BountyForge_Generated_PoC",
+   "enabled": true,
+   "score": 1,
+   "showSubtechniques": true,
+   "techniqueID": "T1587.004"
+  },
+  {
+   "comment": "YARA: BountyForge_Tool_Tree",
+   "enabled": true,
+   "score": 1,
+   "showSubtechniques": true,
+   "techniqueID": "T1588.002"
+  },
+  {
+   "comment": "Sigma: BountyForge User Agent in Proxy Logs",
+   "enabled": true,
+   "score": 1,
+   "showSubtechniques": true,
+   "techniqueID": "T1588.005"
+  },
+  {
+   "comment": "Sigma: BountyForge User Agent in Proxy Logs",
+   "enabled": true,
+   "score": 1,
+   "showSubtechniques": true,
+   "techniqueID": "T1588.006"
+  },
+  {
+   "comment": "Sigma: BountyForge User Agent in Web Server Logs",
+   "enabled": true,
+   "score": 1,
+   "showSubtechniques": true,
+   "techniqueID": "T1592.002"
+  },
+  {
+   "comment": "Sigma: BountyForge User Agent in Web Server Logs; Sigma: BountyForge hunt.py Probe in Web Server Logs; Suricata: 3817381 TD BountyForge helper tool user agent (BountyForge/); Suricata: 3817382 TD BountyForge hunt.py IDOR check, /api/v1/users/id with a literal id; Suricata: 3817383 TD BountyForge hunt.py IDOR check, /api/v1/orders/id with a literal id",
+   "enabled": true,
+   "score": 5,
+   "showSubtechniques": true,
+   "techniqueID": "T1595.002"
+  }
+ ],
+ "versions": {
+  "attack": "20",
+  "layer": "4.5",
+  "navigator": "5.1.0"
+ }
+}

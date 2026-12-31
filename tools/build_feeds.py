@@ -354,7 +354,7 @@ FRAMEWORKS = {
                   "own_actor": "CTF Agent operators"},
     "openhack": {"name": "OpenHack", "sid": 3813376, "created": "2026_11_26",
         "aliases": ["openhackai/OpenHack", "openhack (PyPI)", "@openhack/local", "OpenHack Agent"],
-        "description": "Open-source tool from openhackai/OpenHack (May 2026) shipped under one name as two programs: v0.x, the MIT Python package openhack on PyPI (0.2.4), a terminal pentest agent that drives nmap, sqlmap, nuclei and shell commands, writes __openhack_test_ canary rows into target databases and makes targets call back to the vendor collector oob.openhack.com through the hosted gateway api.openhack.com; and v2, an AGPL Bun source-code scanner with a loopback-only dashboard on 127.0.0.1:6969 that reuses Claude Code or Codex logins and sends nothing to targets; no public report of use in an intrusion.",
+        "description": "Open-source tool from openhackai/OpenHack (May 2026) shipped under one name as two programs: v0.x, the MIT Python package openhack on PyPI (0.2.4), a terminal pentest agent that drives nmap, sqlmap, nuclei and shell commands, writes __openhack_test_ canary rows into target databases and makes targets call back to the vendor collector oob.openhack.com through the hosted gateway api.openhack.com; and v2, an AGPL Bun source-code scanner with a loopback-only dashboard on 127.0.0.1:6969 that reuses Claude Code or Codex logins and sends nothing to targets, to which a pentest harness was added in December 2026 that marks its requests with the X-OpenHack-Engagement header; no public report of use in an intrusion.",
         "own_actor": "OpenHack operators"},
     "redai": {"name": "RedAI", "sid": 3813396, "created": "2026_11_26",
         "aliases": ["kpolley/redai", "@kpolley/redai"],
@@ -392,6 +392,10 @@ FRAMEWORKS = {
         "aliases": ["Echidna-Pentest/Echidna", "echidnaapi", "echidna-web"],
         "description": "Open-source Node.js penetration test collaboration tool (Echidna-Pentest/Echidna, July 2023, Apache-2.0) that holds testers' bash shells on its host, parses tool output into a shared target tree and has an LLM agent suggest or run the next command; its API on 8888 has no authentication; no public report of use in an intrusion.",
         "own_actor": "Echidna operators"},
+    "bountyforge": {"name": "BountyForge", "sid": 3817396, "created": "2026_12_29",
+        "aliases": ["Gabson0x/bountyforge"],
+        "description": "Open-source bug bounty and security-audit skill for Claude Code (Gabson0x/bountyforge, v4.2.0, December 2026): markdown method for web, API and smart-contract testing, Python helper tools that probe targets, match disclosed vulnerabilities to them and write proofs of concept, and an MCP server over stdio; no public report of use in an intrusion.",
+        "own_actor": "BountyForge operators"},
     "mergen": {"name": "Mergen", "sid": 3817376, "created": "2026_12_12",
         "aliases": ["TiaMEOWS/mergen"],
         "description": "Open-source AGPL-3.0 rebrand of the CyberStrike offensive harness (TiaMEOWS/mergen, September 2026), built on OpenCode, with a terminal UI, a web console on 127.0.0.1:4096 and an autonomous campaign mode that tests a target with no person in the loop; no public report of use in an intrusion.",
@@ -610,11 +614,14 @@ def stix_file_path(value):
 def stix_pattern(r):
     v = stix_escape(r["value"])
     like = stix_like_escape(r["value"])
+    # A range row (92.255.57.0/24) with "=" would only match an observed value that is the identical
+    # subnet string, never a host inside the range. ISSUBSET is the STIX operator for that.
+    ip_op = "ISSUBSET" if "/" in r["value"] else "="
     return {
-        "ipv4": f"[ipv4-addr:value = '{v}']",
+        "ipv4": f"[ipv4-addr:value {ip_op} '{v}']",
         "domain": f"[domain-name:value = '{v}']",
         "user_agent": f"[network-traffic:extensions.'http-request-ext'.request_header.'User-Agent' = '{v}']",
-        "ipv6": f"[ipv6-addr:value = '{v}']",
+        "ipv6": f"[ipv6-addr:value {ip_op} '{v}']",
         "sha256": f"[file:hashes.'SHA-256' = '{v}']",
         "md5": f"[file:hashes.MD5 = '{v.lower()}']",
         "file_name": f"[file:name LIKE '{like}%']",
