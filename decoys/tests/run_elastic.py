@@ -107,9 +107,10 @@ def send(es, records):
     lines = []
     for src, r in records:
         # What each input hands its pipeline: the Windows event as the agent's winlog input parses it, the audit.log
-        # line, the audit event its JSON parser puts under kubernetes.audit, or the JSON record as a message.
+        # line, the audit event under kubernetes.audit as the agent's JSON parser puts it, with the @timestamp the agent
+        # adds (this pipeline sets none), or the JSON record as a message.
         body = {"o365audit": r} if src == "o365" else r if src == "windows" else \
-            {"kubernetes": {"audit": r}} if src == "kubernetes" else \
+            {"@timestamp": r["stageTimestamp"], "kubernetes": {"audit": r}} if src == "kubernetes" else \
             {"message": S.auditd_line(r)} if src == "linux" else {"message": json.dumps(r)}
         lines.append(json.dumps({"create": {"_index": f"logs-{DATASET[src]}-{NAMESPACE}"}}))
         lines.append(json.dumps(body))
