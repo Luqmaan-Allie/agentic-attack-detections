@@ -43,7 +43,8 @@ ELASTALERT = bs.ROOT / "decoys" / "elastalert"
 DECOY_PY = bs.ROOT / "decoys" / "decoy.py"
 BEGIN = "# BEGIN ELASTALERT TEMPLATES."
 END = "# END ELASTALERT TEMPLATES"
-DATA_SOURCES = {"honey-file-read": ["Data Source: Windows", "Data Source: Linux", "Data Source: Auditd"]}
+DATA_SOURCES = {"honey-file-read": ["Data Source: Windows", "Data Source: Linux", "Data Source: Auditd"],
+                **dict.fromkeys(("honey-k8s-secret-read", "honey-k8s-service-account-used"), ["Data Source: Kubernetes"])}
 SPLUNK_SEVERITY = {"Informational": 2, "Low": 3, "Medium": 4, "High": 5}
 KIBANA_SEVERITY = {"Informational": ("low", 21), "Low": ("low", 21), "Medium": ("medium", 47), "High": ("high", 73)}
 HEADER = (f"# Decoy searches for Splunk. Built by decoys/build.py from {bs.REPO} (decoys/).\n"
@@ -153,7 +154,7 @@ label = Decoys
 
 [launcher]
 author = Agentic Attack Detections contributors
-description = Searches that alert on any touch of the honey users, applications, documents, AWS keys and decoy Azure resources planted by decoy.py.
+description = Searches that alert on any touch of the honey users, applications, documents, AWS keys, Kubernetes secrets and service accounts, and decoy Azure resources planted by decoy.py.
 version = {ver}
 
 [package]
@@ -208,7 +209,8 @@ def elastalert_templates():
         for source in [s for w in ways for s in w["sources"]]:
             if source not in settings["indexes"]:
                 raise SystemExit(f"decoys/elastalert/rules/{stem}.json: no index for source {source} in settings.json")
-        names = [c[0] for w in ways for c in walk(w["where"])] + [x["field"] for w in ways for x in w["decoys"]]
+        names = [c[0] for w in ways for c in walk(w["where"])] + \
+            [f for w in ways for x in w["decoys"] for f in (x["field"] if isinstance(x["field"], list) else [x["field"]])]
         names += t["query_key"] if isinstance(t["query_key"], list) else [t["query_key"]]
         if t.get("planter") == "not_planter":
             names.append("caller")

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Decoys for Microsoft Entra ID, Microsoft 365, Azure and AWS: roll a set that is unique to you, plant it, remove it.
+"""Decoys for Microsoft Entra ID, Microsoft 365, Azure, AWS and Kubernetes: roll a set that is unique to you, plant it, remove it.
 
     python3 decoy.py roll --learn                       # propose a set that fits your tenant's naming; changes nothing
     python3 decoy.py plant -w <workspace> -g <rg>       # create it, fill the watchlist, deploy the Sentinel rules
@@ -37,6 +37,10 @@ What a set holds:
                       an export or a .env in its containers, logged to the workspace. Its account key is in the decoy
                       vault and the honey documents, and the honey application can read its blobs. Any blob request,
                       and any listing of its keys, is an alert.
+    Kubernetes decoy  with --k8s 1: a namespace of its own that holds bait Secrets and a service account with no
+                      permissions, whose token is in one of them. With --k8s-namespaces shop,billing: the same bait in
+                      namespaces of yours, one Secret each. Any read of a bait Secret, and any request made with the
+                      token, refused ones too, is an alert. It needs kubectl and the cluster's audit log.
 
 Nothing here is fixed: names, job titles, file names, file contents and document dates come from word pools and a
 seed, and --learn copies the naming pattern of your own users and, for a decoy vault, of your resource groups and vaults. The Sentinel rules match the DECOY_ASSETS watchlist
@@ -47,6 +51,7 @@ sends nothing anywhere else. You need to be able to create users and app registr
 watchlists and analytics rules in the Microsoft Sentinel workspace.
 """
 import argparse
+import base64
 import collections
 import csv
 import datetime as dt
@@ -146,6 +151,18 @@ POOLS.update({
                        ["{workload}-db-admin", "sql"], ["{workload}-storage-connection-old", "storage"], ["domain-admin-backup", "password"]],
 })
 
+POOLS.update({
+    "k8s_namespaces": ["{workload}-{env}", "{workload}-{env}", "{workload}", "{workload}-jobs", "{workload}-internal"],
+    "k8s_service_accounts": ["{workload}-deployer", "ci-deployer", "gitlab-runner", "jenkins-agent", "terraform", "helm-release",
+                             "{workload}-operator", "{workload}-backup", "{workload}-sync", "github-actions", "release-bot",
+                             "{workload}-migrations"],
+    "k8s_secrets": [["{workload}-db-credentials", "sql"], ["{workload}-database-url", "sql"], ["{workload}-db-admin", "sql"],
+                    ["{workload}-storage", "storage"], ["{workload}-blob-connection", "storage"], ["{workload}-api-key", "apikey"],
+                    ["{workload}-oauth-client", "token"], ["{workload}-webhook-signing", "token"], ["smtp-relay", "password"],
+                    ["{workload}-admin", "password"], ["registry-login", "password"], ["{workload}-servicebus", "servicebus"]],
+    "kubeconfig_names": ["kubeconfig", "{workload}.kubeconfig", "kubeconfig-{env}.yaml", "{workload}-{env}.yaml", "deploy.kubeconfig"],
+})
+
 MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
 
@@ -215,6 +232,31 @@ class Aws:
                 return None
             sys.exit(f"aws {' '.join(args[:2])} failed:\n{p.stderr.strip()}")
         return json.loads(p.stdout) if p.stdout.strip() else {}
+
+
+class Kube:
+    """The kubectl command, for Kubernetes decoys. Used only when the set holds one. Manifests go in on standard input, so
+    no secret value is ever on a command line."""
+    def __init__(self, dry, context=None):
+        self.dry, self.context = dry, context
+
+    def run(self, args, manifest=None, fake=None, tolerate=None):
+        args = [*(["--context", self.context] if self.context else []), *args]
+        if self.dry:
+            print("  would run: kubectl " + " ".join(args)
+                  + (f"  ({', '.join(m['kind'] + ' ' + m['metadata']['name'] for m in manifest['items'])})" if manifest else ""))
+            return fake
+        try:
+            p = subprocess.run(["kubectl", *args], input=json.dumps(manifest) if manifest else None, capture_output=True, text=True)
+        except FileNotFoundError:
+            sys.exit("The kubectl command was not found. A Kubernetes decoy needs kubectl signed in to your cluster "
+                     "(Azure Cloud Shell has it: az aks get-credentials signs it in to an AKS cluster).")
+        if p.returncode != 0:
+            if tolerate and re.search(tolerate, p.stderr or p.stdout, re.I):
+                return None
+            sys.exit(f"kubectl {' '.join(args[:4])} failed:\n{(p.stderr or p.stdout).strip()}")
+        out = p.stdout.strip()
+        return json.loads(out) if out.startswith("{") else out
 
 
 DENY_ALL = json.dumps({"Version": "2012-10-17", "Statement": [{"Effect": "Deny", "Action": "*", "Resource": "*"}]})
@@ -300,6 +342,19 @@ def learn_canary_vaults(az, names):
     return found
 
 
+def learn_k8s(kube, names):
+    """Read the cluster's namespace names, and in the namespaces you named the names of Secrets and service accounts, to
+    copy their style and avoid clashes. Keeps names only, never values."""
+    listed = lambda *a: [x for x in (kube.run(["get", *a, "-o", "custom-columns=:metadata.name", "--no-headers"]) or "").split() if x]  # noqa: E731
+    spaces = listed("namespaces")
+    missing = sorted(set(names) - set(spaces))
+    if missing:
+        sys.exit(f"No namespace {', '.join(missing)} in this cluster.")
+    envs = collections.Counter(t for n in spaces for t in n.split("-") if t in POOLS["environments"])
+    return {"taken": spaces, "env": envs.most_common(1)[0][0] if envs else None,
+            "namespaces": {n: listed("secrets,serviceaccounts", "-n", n) for n in names}}
+
+
 def secret_value(kind, ctx):
     """A made-up secret of a familiar shape. Characters come from the system's secure generator, never the seed."""
     w, env = ctx["workload"], ctx["env"]
@@ -346,7 +401,7 @@ def upn_local(pattern, first, last):
 
 
 def roll(seed, pools, domain, pattern, service_prefix, taken, n_users, n_apps, n_docs, n_vaults=0, azure=None,
-         n_aws=0, n_files=0, n_storage=0, n_sql=0, canary_vaults=None):
+         n_aws=0, n_files=0, n_storage=0, n_sql=0, canary_vaults=None, n_k8s=0, k8s=None):
     rng = random.Random(seed)
     now = dt.datetime.now(dt.timezone.utc)
     author = (rng.choice(pools["first_names"]), rng.choice(pools["last_names"]))
@@ -355,7 +410,7 @@ def roll(seed, pools, domain, pattern, service_prefix, taken, n_users, n_apps, n
     chain = "chain-" + "".join(rng.choice("0123456789abcdef") for _ in range(8))
     taken = set(taken or [])
     plan = {"seed": seed, "rolled": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "domain": domain, "chain_id": chain,
-            "users": [], "apps": [], "documents": [], "vaults": [], "storage": [], "sql": [], "canaries": [], "aws_keys": [], "files": []}
+            "users": [], "apps": [], "documents": [], "vaults": [], "storage": [], "sql": [], "canaries": [], "aws_keys": [], "kubernetes": [], "files": []}
 
     def decoy_id(kind):
         return f"{kind}-" + "".join(rng.choice("0123456789abcdef") for _ in range(8))
@@ -461,12 +516,35 @@ def roll(seed, pools, domain, pattern, service_prefix, taken, n_users, n_apps, n
         plan["aws_keys"].append({"decoy_id": decoy_id("aws"), "user_name": name,
                                  "profile": fill(rng.choice(pools["aws_profiles"]).replace("{workload}", workload), rng, ctx),
                                  "region": rng.choice(["us-east-1", "us-east-1", "eu-west-1", "ap-southeast-2", "us-west-2"])})
+    k8s = k8s or {}
+    spaces_taken = set(k8s.get("taken", []))
+    # Namespaces of their own first, then one bait Secret and service account in each of your namespaces.
+    for space, existing in [(None, [])] * n_k8s + list(k8s.get("namespaces", {}).items()):
+        env = k8s.get("env") or ctx["env"]
+        for _attempt in range(50):
+            workload = rng.choice(pools["workloads"])
+            k8s_name = lambda pool: rng.choice(pools[pool]).replace("{workload}", workload).replace("{env}", env)  # noqa: B023, E731
+            namespace = space or k8s_name("k8s_namespaces")
+            account = k8s_name("k8s_service_accounts")
+            token_secret = f"{account}-token-" + "".join(rng.choice("bcdfghjklmnpqrstvwxz2456789") for _ in range(5))
+            picks = rng.sample(pools["k8s_secrets"], 1 if space else rng.randint(2, 4))
+            picks = [[n.replace("{workload}", workload).replace("{env}", env), kind] for n, kind in picks]
+            if (space or namespace not in spaces_taken) and not {account, token_secret, *(n for n, _ in picks)} & set(existing):
+                break
+        spaces_taken.add(namespace)
+        plan["kubernetes"].append({
+            "decoy_id": decoy_id("k8s"), "context": k8s.get("context"), "namespace": namespace, "own_namespace": not space,
+            "service_account": account, "token_secret": token_secret,
+            "secrets": [{"name": n, "kind": kind, "value": secret_value(kind, {"workload": workload, "env": env})} for n, kind in picks]})
     for i in range(n_files):
         kind = rng.choice(pools["file_kinds"])
         if kind == "aws_credentials" and not n_aws:
             kind = "dotenv"
         names_pool = {"dotenv": "dotenv_names", "tfvars": "tfvars_names", "appsettings": "appsettings_names"}.get(kind)
         file_name = fill(rng.choice(pools[names_pool]), rng, ctx) if names_pool else "credentials"
+        if plan["kubernetes"] and i == 0:  # the natural place to keep the service account's token
+            workload = rng.choice(pools["workloads"])
+            kind, file_name = "kubeconfig", fill(rng.choice(pools["kubeconfig_names"]).replace("{workload}", workload), rng, ctx)
         plan["files"].append({"decoy_id": decoy_id("file"), "kind": kind, "file_name": file_name,
                               "aws_key": plan["aws_keys"][i % n_aws]["decoy_id"] if n_aws else None,
                               "upper": rng.random() < 0.5, "comment": fill(rng.choice([n for n in pools["notes"] if n]), rng, ctx)})
@@ -505,7 +583,7 @@ def show(plan):
     for k in plan.get("aws_keys", []):
         print(f"  honey AWS key      IAM user {k['user_name']}  (profile \"{k['profile']}\", denies everything)")
     for f in plan.get("files", []):
-        key = next((k["user_name"] for k in plan.get("aws_keys", []) if k["decoy_id"] == f["aws_key"]), None)
+        key = next((k["user_name"] for k in plan.get("aws_keys", []) if k["decoy_id"] == f["aws_key"] and f["kind"] != "kubeconfig"), None)
         print(f"  decoy file         {f['file_name']}  ({f['kind']}" + (f", AWS key of {key})" if key else ")"))
     for v in plan.get("vaults", []):
         print(f"  decoy key vault    {v['vault']}  (resource group {v['resource_group']}, {v['location'] or 'default region'}, "
@@ -519,6 +597,10 @@ def show(plan):
         blobs = [f"{c['name']}/{b['name']}" for c in s["containers"] for b in c["blobs"]]
         print(f"  decoy storage      {s['account']}  (resource group {s['resource_group']}, {s['location'] or 'default region'}, "
               f"blobs: {', '.join(blobs)})")
+    for k in plan.get("kubernetes", []):
+        where = f"{k['namespace']}, a new namespace" if k["own_namespace"] else f"your namespace {k['namespace']}"
+        print(f"  Kubernetes decoy   service account {k['service_account']} (no permissions) and secrets "
+              f"{', '.join([x['name'] for x in k['secrets']] + [k['token_secret']])}  (in {where})")
     for d in plan["documents"]:
         print(f"  honey document     {d['file_name']}  ({len(d['fillers']) + len(plan['users']) + len(plan['apps'])} rows, "
               f"author {d['author']}, dated {d['dated'][:10]})")
@@ -550,6 +632,10 @@ def document_rows(doc, plan, state):
         made = state.get("aws_keys", {}).get(k["decoy_id"], {})
         rows.append([f"AWS ({k['user_name']})", made.get("access_key_id", "<access key id>"),
                      made.get("secret_access_key", "<secret access key>"), f"region {k['region']}"])
+    for k in plan.get("kubernetes", []):
+        made = state.get("kubernetes", {}).get(k["decoy_id"], {})
+        rows.append([f"Kubernetes ({k['namespace']})", f"{made.get('server') or '<api server>'} / {k['service_account']}",
+                     made.get("token") or "<service account token>", "kubectl --token"])
     random.Random(doc["order"]).shuffle(rows)
     return [["System", "Username", "Password", "Notes"]] + rows
 
@@ -571,6 +657,42 @@ def sql_connection_string(plan):
     catalog = f"Initial Catalog={q['database']};" if q.get("database") else ""
     return (f"Server=tcp:{q['server']}.database.windows.net,1433;{catalog}User ID={q['login']};"
             f"Password={q['password']};Encrypt=True;TrustServerCertificate=False;Connection Timeout=30;")
+
+
+K8S_KEYS = {"sql": "connection-string", "storage": "connection-string", "servicebus": "connection-string", "apikey": "api-key",
+            "token": "client-secret", "password": "password"}
+
+
+def k8s_manifest(k, plan, state):
+    """Everything one Kubernetes decoy creates, as one List. The token Secret makes the cluster write a token that does
+    not expire into it. A bait connection string leads on to the decoy SQL server or storage when the set has one."""
+    space = {"namespace": k["namespace"]}
+    items = [{"apiVersion": "v1", "kind": "Namespace", "metadata": {"name": k["namespace"]}}] if k["own_namespace"] else []
+    items.append({"apiVersion": "v1", "kind": "ServiceAccount", "metadata": {"name": k["service_account"], **space}})
+    items.append({"apiVersion": "v1", "kind": "Secret", "type": "kubernetes.io/service-account-token", "metadata": {
+        "name": k["token_secret"], **space, "annotations": {"kubernetes.io/service-account.name": k["service_account"]}}})
+    for secret in k["secrets"]:
+        value = secret["value"]
+        if secret["kind"] == "sql" and plan.get("sql"):
+            value = sql_connection_string(plan)
+        elif secret["kind"] == "storage" and state.get("storage"):
+            value = connection_string(plan, state)
+        data = {K8S_KEYS[secret["kind"]]: value}
+        if secret["kind"] == "password":
+            data = {"username": "admin", **data}
+        items.append({"apiVersion": "v1", "kind": "Secret", "type": "Opaque", "metadata": {"name": secret["name"], **space}, "stringData": data})
+    return {"apiVersion": "v1", "kind": "List", "items": items}
+
+
+def kubeconfig_text(k, made):
+    """A kubeconfig for the decoy service account. JSON strings are YAML strings, so the values need no other quoting."""
+    server, token = made.get("server") or "<api server>", made.get("token") or "<service account token>"
+    host = re.sub(r"^https?://|[:/].*$", "", server) if made.get("server") else "cluster"
+    ca = f"    certificate-authority-data: {made['ca']}\n" if made.get("ca") else ""
+    user = k["service_account"]
+    return (f"apiVersion: v1\nkind: Config\nclusters:\n- cluster:\n{ca}    server: {json.dumps(server)}\n  name: {json.dumps(host)}\n"
+            f"contexts:\n- context:\n    cluster: {json.dumps(host)}\n    namespace: {k['namespace']}\n    user: {user}\n  name: {user}\n"
+            f"current-context: {user}\nusers:\n- name: {user}\n  user:\n    token: {json.dumps(token)}\n")
 
 
 def file_text(f, plan, state):
@@ -596,6 +718,12 @@ def file_text(f, plan, state):
         values.update({"AWS_ACCESS_KEY_ID": made_key.get("access_key_id", "<access key id>"),
                        "AWS_SECRET_ACCESS_KEY": made_key.get("secret_access_key", "<secret access key>"),
                        "AWS_DEFAULT_REGION": key["region"]})
+    k8s = plan["kubernetes"][0] if plan.get("kubernetes") else None
+    if k8s:
+        made_k8s = state.get("kubernetes", {}).get(k8s["decoy_id"], {})
+        if f["kind"] == "kubeconfig":
+            return kubeconfig_text(k8s, made_k8s)
+        values.update({"KUBE_HOST": made_k8s.get("server") or "<api server>", "KUBE_TOKEN": made_k8s.get("token") or "<service account token>"})
     if f["kind"] == "aws_credentials":
         return (f"[{key['profile']}]\naws_access_key_id = {values['AWS_ACCESS_KEY_ID']}\n"
                 f"aws_secret_access_key = {values['AWS_SECRET_ACCESS_KEY']}\nregion = {key['region']}\n")
@@ -612,6 +740,8 @@ def file_text(f, plan, state):
             body["ConnectionStrings"] = {k: v for k, v in (("Storage", storage), ("Default", sql)) if v}
         if key:
             body["AWS"] = {"Region": key["region"], "AccessKey": values["AWS_ACCESS_KEY_ID"], "SecretKey": values["AWS_SECRET_ACCESS_KEY"]}
+        if k8s:
+            body["Kubernetes"] = {"Host": values["KUBE_HOST"], "Token": values["KUBE_TOKEN"]}
         return json.dumps(body, indent=2) + "\n"
     return f"# {f['comment']}\n" + "".join(f"{k if f['upper'] else k.lower()}={v}\n" for k, v in values.items())
 
@@ -780,6 +910,17 @@ def watchlist_rows(plan, state):
         made = state.get("storage", {}).get(st["decoy_id"], {})
         if made.get("id"):
             rows.append([made["id"].lower(), "azure_storage", st["decoy_id"], chain, st["account"], stamp, by])
+    for k in plan.get("kubernetes", []):
+        made = state.get("kubernetes", {}).get(k["decoy_id"], {})
+        if made.get("created"):
+            space, who = k["namespace"], made.get("planted_by") or by  # the name the audit log gives the planter
+            name = f"{space}/{k['service_account']}"
+            rows.append([f"system:serviceaccount:{space}:{k['service_account']}", "k8s_service_account", k["decoy_id"], chain, name, stamp, who])
+            if k["own_namespace"]:  # nothing else lives there, so any read of its Secrets counts, listing them too
+                rows.append([space, "k8s_namespace", k["decoy_id"], chain, space, stamp, who])
+            else:
+                for secret in [x["name"] for x in k["secrets"]] + [k["token_secret"]]:
+                    rows.append([f"{space}/{secret}", "k8s_secret", k["decoy_id"], chain, f"{space}/{secret}", stamp, who])
     for d in plan["documents"]:
         rows.append([d["file_name"].lower(), "m365_document", d["decoy_id"], chain, d["file_name"], stamp, by])
     placed = state.get("placed", {})
@@ -1268,6 +1409,78 @@ ELASTALERT = json.loads(r"""
     }
    ]
   },
+  "honey-k8s-secret-read": {
+   "decoys": [
+    {
+     "field": "k8s_namespace",
+     "kind": "k8s_namespace"
+    },
+    {
+     "field": [
+      "k8s_namespace",
+      "k8s_name"
+     ],
+     "kind": "k8s_secret"
+    }
+   ],
+   "description": "Someone read, listed or watched a decoy Kubernetes Secret planted by decoys/decoy.py, or was refused. Nothing you run asks for it: it was added for this alert, in a namespace of its own or among the Secrets of one of yours. A read means someone is going through the cluster for credentials, which is what an attacking agent does with a stolen pod token. Caller says which identity it was. In a decoy's own namespace a list of the Secrets counts too. A list across all namespaces does not, because controllers make it all day, and the audit log does not say which Secrets it returned. Backup tools, GitOps controllers and secret operators that read every Secret also raise this; exclude their service accounts here once you know them. Agentic attack detections by ThreatDefence (decoys): https://github.com/ThreatDefence/agentic-attack-detections/tree/main/decoys",
+   "name": "Decoy Kubernetes secret read",
+   "planter": "not_planter",
+   "query_key": "k8s_ip",
+   "severity": "High",
+   "sources": [
+    "kubernetes"
+   ],
+   "techniques": [
+    "T1552.007"
+   ],
+   "where": [
+    {
+     "is": [
+      "k8s_resource",
+      "secrets"
+     ]
+    },
+    {
+     "is": [
+      "k8s_verb",
+      "get",
+      "list",
+      "watch"
+     ]
+    },
+    {
+     "not": {
+      "is": [
+       "k8s_user",
+       "system:apiserver",
+       "system:kube-controller-manager",
+       "system:serviceaccount:kube-system:namespace-controller"
+      ]
+     }
+    }
+   ]
+  },
+  "honey-k8s-service-account-used": {
+   "decoys": [
+    {
+     "field": "k8s_user",
+     "kind": "k8s_service_account"
+    }
+   ],
+   "description": "A request reached the Kubernetes API as a decoy service account planted by decoys/decoy.py. No workload runs as it and no role is bound to it, so nearly every request is refused, and refused requests count here. Its token exists only in a decoy Secret, the honey documents and the decoy files, so any request means someone took it from there and tried it. The Requests column lists what they asked for; permission checks (selfsubjectrulesreviews) are usually first. Find what else the source address did, and who read the decoy Secret. Agentic attack detections by ThreatDefence (decoys): https://github.com/ThreatDefence/agentic-attack-detections/tree/main/decoys",
+   "name": "Use of a decoy Kubernetes service account",
+   "query_key": "k8s_ip",
+   "severity": "High",
+   "sources": [
+    "kubernetes"
+   ],
+   "techniques": [
+    "T1552.007",
+    "T1078.004"
+   ],
+   "where": []
+  },
   "honey-key-vault-accessed": {
    "decoys": [
     {
@@ -1488,7 +1701,8 @@ ELASTALERT = json.loads(r"""
     "identity.requester.upn",
     "identity.requester.appId",
     "identity.claims.http://schemas.xmlsoap.org/ws/2005/05/identity/claims/upn",
-    "identity.claims.appid"
+    "identity.claims.appid",
+    "user.username"
    ],
    "category": [
     "category"
@@ -1499,6 +1713,24 @@ ELASTALERT = json.loads(r"""
    "file_process": [
     "process.executable",
     "winlog.event_data.ProcessName"
+   ],
+   "k8s_ip": [
+    "sourceIPs"
+   ],
+   "k8s_name": [
+    "objectRef.name"
+   ],
+   "k8s_namespace": [
+    "objectRef.namespace"
+   ],
+   "k8s_resource": [
+    "objectRef.resource"
+   ],
+   "k8s_user": [
+    "user.username"
+   ],
+   "k8s_verb": [
+    "verb"
    ],
    "keyvault_item": [
     "properties.id"
@@ -1554,6 +1786,7 @@ ELASTALERT = json.loads(r"""
    "activity": "azure-*",
    "audit": "azure-*",
    "cloudtrail": "cloudtrail-*",
+   "kubernetes": "kubernetes-*",
    "linux": "auditbeat-*,filebeat-*",
    "o365": "o365-*",
    "resource": "azure-*",
@@ -1617,6 +1850,13 @@ class Query:
 
     def term(self, field, value):
         return self.any_of([{"term": {f: {"value": value, "case_insensitive": True}}} for f in self.fields(field)])
+
+    def match(self, decoy, value):
+        """A decoy's key in its field, or, for a list of fields, each part of the key in its own (namespace/secret)."""
+        field = decoy["field"]
+        if isinstance(field, list):
+            return {"bool": {"filter": [self.term(f, part) for f, part in zip(field, value.split("/"))]}}
+        return self.below(field, value) if decoy.get("below") else self.term(field, value)
 
     def below(self, field, value):
         """The value itself, or anything under it as a path: a resource id with /blobServices/default after it, or a
@@ -1706,8 +1946,7 @@ def elastalert_rules(rows, settings):
             parts, sources = [], []
             for w in ways:
                 by_kind = {d["kind"]: d for d in w["decoys"]}
-                match = [q.below(by_kind[r["decoy_kind"]]["field"], r["decoy_key"]) if by_kind[r["decoy_kind"]].get("below")
-                         else q.term(by_kind[r["decoy_kind"]]["field"], r["decoy_key"]) for r in found if r["decoy_kind"] in by_kind]
+                match = [q.match(by_kind[r["decoy_kind"]], r["decoy_key"]) for r in found if r["decoy_kind"] in by_kind]
                 if match:
                     parts.append([q.build(c) for c in w["where"]] + [q.any_of(match)])
                     sources += w["sources"]
@@ -1982,6 +2221,61 @@ def plant_storage(az, args, sub, st, state, save, plan):
           f"({blobs} blobs; honey applications can read it)")
 
 
+def kube_target(kube, k8s_plan):
+    """(context, API server) the Kubernetes decoys go to: --kube-context, the one rolled, or the current one."""
+    kube.context = kube.context or next((k["context"] for k in k8s_plan if k.get("context")), None) or \
+        kube.run(["config", "current-context"], fake="<current context>")
+    view = kube.run(["config", "view", "--minify", "-o", "json"],
+                    fake={"clusters": [{"cluster": {"server": "<api server>"}}]})
+    return kube.context, view["clusters"][0]["cluster"]["server"]
+
+
+def plant_k8s(kube, k, state, save, plan, server):
+    """Bait Secrets and a service account that nothing binds a role to, in a namespace of their own or in one of yours.
+    Changes no audit policy: whether the cluster's audit log is collected is for you to see to."""
+    space, account = k["namespace"], f"system:serviceaccount:{k['namespace']}:{k['service_account']}"
+    exists = kube.run(["get", "namespace", space, "--ignore-not-found", "-o", "name"], fake="" if k["own_namespace"] else space)
+    if k["own_namespace"] and exists:
+        sys.exit(f"The namespace {space} already exists. Roll again with another seed.")
+    if not k["own_namespace"]:
+        if not exists:
+            sys.exit(f"There is no namespace {space} in {kube.context}.")
+        names = [f"secret/{x['name']}" for x in k["secrets"]] + [f"secret/{k['token_secret']}", f"serviceaccount/{k['service_account']}"]
+        clash = kube.run(["get", *names, "-n", space, "--ignore-not-found", "-o", "name"], fake="")
+        if clash:
+            sys.exit(f"{' and '.join(clash.split())} already exists in {space}. Roll again with another seed.")
+    # The token must open nothing. A binding for every service account (the group system:serviceaccounts) would give it
+    # rights, so ask the cluster first what such an account may do.
+    for verb, resource in (("get", "secrets"), ("list", "pods"), ("create", "pods"), ("create", "rolebindings")):
+        for scope in (["-A"], ["-n", space]):
+            answer = kube.run(["auth", "can-i", verb, resource, *scope, f"--as={account}"], fake="no", tolerate=r".")
+            if answer and answer.split()[-1] == "yes":
+                sys.exit(f"Any service account in {space} may {verb} {resource} in this cluster: a role is bound to a whole group of them, "
+                         f"such as system:serviceaccounts. The bait token would work, so nothing was planted there.")
+    # The audit log names the planter as the cluster knows them, which is rarely the name az gives.
+    who = kube.run(["auth", "whoami", "-o", "json"], fake={"status": {"userInfo": {"username": "<you>"}}}, tolerate=r".")
+    made = state["kubernetes"][k["decoy_id"]] = {
+        "context": kube.context, "server": server, "namespace": space, "own_namespace": k["own_namespace"], "service_account": k["service_account"],
+        "secrets": [x["name"] for x in k["secrets"]] + [k["token_secret"]], "token": "", "ca": "", "created": False,
+        "planted_by": who["status"]["userInfo"].get("username", "") if who else ""}
+    save()
+    kube.run(["create", "-f", "-"], manifest=k8s_manifest(k, plan, state))
+    made["created"] = True
+    save()
+    for _ in range(30):  # the cluster writes the token into the Secret a moment after it is made
+        data = (kube.run(["get", "secret", k["token_secret"], "-n", space, "-o", "json"],
+                         fake={"data": {"token": "", "ca.crt": ""}}) or {}).get("data") or {}
+        if "token" in data:
+            break
+        time.sleep(1)
+    else:
+        sys.exit(f"The cluster wrote no token into {space}/{k['token_secret']}. Run remove, then try again.")
+    made.update({"token": base64.b64decode(data["token"]).decode(), "ca": data.get("ca.crt", "")})
+    save()
+    print(f"  {'would create' if kube.dry else 'created'} Kubernetes decoy in namespace {space}: service account {k['service_account']} "
+          f"and {len(made['secrets'])} secrets")
+
+
 def plant(args):
     plan_path = Path(args.plan)
     if not plan_path.exists():
@@ -2011,6 +2305,14 @@ def plant(args):
     if not args.workspace and not args.logs.hub:
         print("No workspace and no event hub: nothing in this set needs one. The Entra ID, Microsoft 365 and CloudTrail logs you "
               "already collect record every touch, and the list of decoys is written next to the state file.")
+    kube = Kube(args.dry_run, args.kube_context)
+    if plan.get("kubernetes"):
+        context, server = kube_target(kube, plan["kubernetes"])
+        print(f"The Kubernetes decoys go to {server} (kubectl context {context}). Its audit log must reach your SIEM: on AKS that is "
+              "the kube-audit log, not kube-audit-admin, which leaves out every read.")
+        if re.search(r"//(127\.|localhost|\[::1\]|0\.0\.0\.0)", server):
+            print("That address is this machine only, and the bait files will name it. Use a context with the cluster's real address "
+                  "if they are to lead anyone there.")
     if not args.yes and not args.dry_run:
         if input("Create these? Type yes to continue: ").strip().lower() != "yes":
             sys.exit("Nothing was created.")
@@ -2018,7 +2320,7 @@ def plant(args):
     aws_who = aws.run(["sts", "get-caller-identity"], fake={"Account": "000000000000", "Arn": "arn:aws:iam::000000000000:user/you"}) \
         if plan.get("aws_keys") else None
     state = {"tenant_id": account["tenantId"], "subscription": sub, "planted_by": account["user"]["name"],
-             "planted_on": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "users": {}, "apps": {}, "vaults": {}, "storage": {}, "sql": {}, "canaries": {}, "aws_keys": {},
+             "planted_on": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "users": {}, "apps": {}, "vaults": {}, "storage": {}, "sql": {}, "canaries": {}, "aws_keys": {}, "kubernetes": {},
              "aws_account": (aws_who or {}).get("Account")}
     state_path = Path(args.state)
 
@@ -2080,6 +2382,8 @@ def plant(args):
         plant_sql(az, args, sub, q, state, save, plan)
     for c in plan.get("canaries", []):
         plant_canary(az, args, sub, c, state, save, plan)
+    for k in plan.get("kubernetes", []):  # after storage and SQL: its Secrets can lead there
+        plant_k8s(kube, k, state, save, plan, server)
 
     for v in plan.get("vaults", []):
         plant_vault(az, args, sub, v, state, save, plan)
@@ -2139,7 +2443,7 @@ def remove(args):
         if input("Delete these from the tenant? Type yes to continue: ").strip().lower() != "yes":
             sys.exit("Nothing was deleted.")
     # Watchlist rows first, so removing a decoy does not raise its own alert.
-    kinds = ("users", "apps", "documents", "vaults", "storage", "sql", "canaries", "aws_keys", "files")
+    kinds = ("users", "apps", "documents", "vaults", "storage", "sql", "canaries", "aws_keys", "kubernetes", "files")
     decoy_ids = {x["decoy_id"] for kind in kinds for x in plan.get(kind, [])}
     gone, items = 0, {}
     if args.workspace:
@@ -2176,6 +2480,11 @@ def remove(args):
         if made.get("added_setting"):
             az.cli(["monitor", "diagnostic-settings", "delete", "--name", made["added_setting"], "--resource", made["vault_id"]],
                    tolerate=r".")
+    for made in state.get("kubernetes", {}).values():
+        kube = Kube(args.dry_run, made["context"])
+        what = ["namespace", made["namespace"]] if made["own_namespace"] else \
+            [*(f"secret/{n}" for n in made["secrets"]), f"serviceaccount/{made['service_account']}", "-n", made["namespace"]]
+        kube.run(["delete", *what, "--ignore-not-found", "--wait=false"])
     for made in [*state.get("storage", {}).values(), *state.get("sql", {}).values()]:
         az.cli(["group", "delete", "-n", made["resource_group"], "--subscription", made["subscription"], "--yes"],
                tolerate=r"could not be found|ResourceGroupNotFound")
@@ -2186,6 +2495,7 @@ def remove(args):
     print(f"Removed the honey users and applications, {len(state.get('vaults', {}))} decoy vaults, "
           f"{len(state.get('storage', {}))} decoy storage accounts, {len(state.get('sql', {}))} decoy SQL servers, "
           f"{len(state.get('canaries', {}))} canary secrets, "
+          f"{len(state.get('kubernetes', {}))} Kubernetes decoys, "
           f"{len(state.get('aws_keys', {}))} honey AWS keys and {gone} watchlist rows.")
     for decoy_id, paths in state.get("placed", {}).items():
         f = next((x for x in plan.get("files", []) if x["decoy_id"] == decoy_id), None)
@@ -2205,7 +2515,7 @@ def load_pools(path):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Decoys for Microsoft Entra ID, Microsoft 365, Azure and AWS.")
+    ap = argparse.ArgumentParser(description="Decoys for Microsoft Entra ID, Microsoft 365, Azure, AWS and Kubernetes.")
     sub = ap.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("roll", help="propose a set of decoys; changes nothing")
     r.add_argument("--seed", help="repeat an earlier roll (passwords are always new)")
@@ -2220,6 +2530,9 @@ def main():
     r.add_argument("--canary-vaults", default="", help="comma-separated names of your own vaults to hold one canary secret each")
     r.add_argument("--sql", type=int, default=0, help="decoy Azure SQL servers (each in a new resource group); default 0")
     r.add_argument("--storage", type=int, default=0, help="decoy storage accounts (each in a new resource group); default 0")
+    r.add_argument("--k8s", type=int, default=0, help="Kubernetes decoys, each in a new namespace (needs kubectl at plant time); default 0")
+    r.add_argument("--k8s-namespaces", default="", help="comma-separated namespaces of your own to hold one Kubernetes decoy each")
+    r.add_argument("--kube-context", help="kubectl context of the cluster (default: the current one)")
     r.add_argument("--subscription", help="subscription for the decoy vaults and storage, read by --learn (default: the current one)")
     r.add_argument("--location", help="region for the decoy vaults and storage (default: learned, else the workspace's)")
     r.add_argument("--pools", help="JSON file with your own word pools (see `decoy.py pools`)")
@@ -2233,6 +2546,7 @@ def main():
         p.add_argument("--yes", action="store_true", help="do not ask before changing the tenant")
         p.add_argument("--dry-run", action="store_true", help="print what would run; change nothing")
         if name == "plant":
+            p.add_argument("--kube-context", help="kubectl context for the Kubernetes decoys (default: the one rolled, else the current one)")
             p.add_argument("--plan", default="decoy-plan.json")
             p.add_argument("--bait", default="bait", help="folder for the honey documents")
             p.add_argument("--no-rules", action="store_true", help="skip deploying the Sentinel rules")
@@ -2284,9 +2598,13 @@ def main():
         canary_vaults = learn_canary_vaults(Az(), canaries) if canaries and args.learn else {v: [] for v in canaries}
         if args.vaults and not args.apps:
             sys.exit("A decoy vault is reached through a honey application: keep --apps at 1 or more.")
+        spaces = [n.strip() for n in args.k8s_namespaces.split(",") if n.strip()]
+        k8s = learn_k8s(Kube(False, args.kube_context), spaces) if args.learn and (args.k8s or spaces) else {"namespaces": {n: [] for n in spaces}}
+        k8s["context"] = args.kube_context
         plan = roll(args.seed or secrets.token_hex(6), load_pools(args.pools), domain.lower(), found.get("pattern"),
                     found.get("service_prefix"), found.get("taken"), args.users, args.apps, args.documents,
-                    args.vaults, azure, args.aws_keys, args.files, args.storage, args.sql, canary_vaults)
+                    args.vaults, azure, args.aws_keys, args.files, args.storage, args.sql, canary_vaults,
+                    args.k8s, k8s)
         Path(args.out).write_text(json.dumps(plan, indent=2), encoding="utf-8")
         os.chmod(args.out, 0o600)
         show(plan)

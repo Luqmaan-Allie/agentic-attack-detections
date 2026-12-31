@@ -28,11 +28,11 @@ def check(name, ok, detail=""):
 
 def rolled(seed, **kw):
     args = dict(domain="contoso.com", pattern=None, service_prefix=None, taken=[], n_users=1, n_apps=1, n_docs=1,
-                n_vaults=0, azure=None, n_aws=0, n_files=0, n_storage=0, n_sql=0, canary_vaults=None)
+                n_vaults=0, azure=None, n_aws=0, n_files=0, n_storage=0, n_sql=0, canary_vaults=None, n_k8s=0, k8s=None)
     args.update(kw)
     return decoy.roll(seed, decoy.POOLS, args["domain"], args["pattern"], args["service_prefix"], args["taken"],
                      args["n_users"], args["n_apps"], args["n_docs"], args["n_vaults"], args["azure"], args["n_aws"], args["n_files"],
-                     args["n_storage"], args["n_sql"], args["canary_vaults"])
+                     args["n_storage"], args["n_sql"], args["canary_vaults"], args["n_k8s"], args["k8s"])
 
 
 # The same seed gives the same names; passwords are new every time.
@@ -109,6 +109,7 @@ with tempfile.TemporaryDirectory() as tmp:
 
 # Decoy vaults: valid Azure names that vary by seed, learned naming, no reuse, and secrets never repeated by a seed.
 import re  # noqa: E402
+import yaml  # noqa: E402
 vp = [rolled(f"v-{n}", n_vaults=1)["vaults"][0] for n in range(300)]
 check("300 seeds give at least 150 different vault names", len({v["vault"] for v in vp}) >= 150, str(len({v["vault"] for v in vp})))
 check("vault names are valid Key Vault names",
@@ -290,6 +291,83 @@ with tempfile.TemporaryDirectory() as tmp:
           r1.returncode == 0 and r2.returncode == 0 and "honey AWS key" in r2.stdout and "would run: aws iam create-access-key" in r2.stdout,
           r1.stderr + r2.stderr)
 
+# Kubernetes decoys: valid names that vary by seed, no clash with what is there, a token carried by the files and the
+# document, manifests on standard input, and rows that tell a namespace of its own from one of yours.
+kp = [rolled(f"k-{n}", n_k8s=1)["kubernetes"][0] for n in range(300)]
+label = r"[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?"
+check("300 seeds give at least 60 different namespaces and 150 different sets of secret names",
+      len({k["namespace"] for k in kp}) >= 60 and len({tuple(x["name"] for x in k["secrets"]) for k in kp}) >= 150)
+check("Kubernetes names are valid", all(re.fullmatch(label, n) for k in kp
+                                        for n in [k["namespace"], k["service_account"], k["token_secret"], *(x["name"] for x in k["secrets"])]))
+ks = rolled("k-mix", n_k8s=1, k8s={"namespaces": {"shop": ["db"]}, "taken": ["shop"], "env": "prd"}, n_sql=1, n_files=3, n_aws=1)
+own, shared = ks["kubernetes"]
+check("a decoy goes in a namespace of its own and one bait secret in each of yours",
+      own["own_namespace"] and own["namespace"] != "shop" and 2 <= len(own["secrets"]) <= 4
+      and not shared["own_namespace"] and shared["namespace"] == "shop" and len(shared["secrets"]) == 1)
+again = rolled("k-0", n_k8s=1, k8s={"taken": [kp[0]["namespace"]]})["kubernetes"][0]
+check("an existing namespace is not reused", again["namespace"] != kp[0]["namespace"])
+s0 = rolled("k-1", k8s={"namespaces": {"shop": []}})["kubernetes"][0]
+s1 = rolled("k-1", k8s={"namespaces": {"shop": [s0["secrets"][0]["name"]]}})["kubernetes"][0]
+check("an existing secret name is not reused", s0["secrets"][0]["name"] != s1["secrets"][0]["name"])
+check("a set without Kubernetes decoys rolls as before", rolled("k-2", n_files=2)["files"] == rolled("k-2", n_files=2, k8s={"namespaces": {}})["files"])
+kstate = {"planted_on": "2026-01-01T00:00:00Z", "planted_by": "p", "users": {u["decoy_id"]: {"id": "u"} for u in ks["users"]},
+          "apps": {x["decoy_id"]: {"id": "a1", "app_id": "c1", "sp_id": "a3", "secret": "S"} for x in ks["apps"]},
+          "kubernetes": {own["decoy_id"]: {"created": True, "planted_by": "kube-admin", "server": "https://k8s.contoso.com:6443", "token": "TOKEN.1", "ca": "Q0E="},
+                         shared["decoy_id"]: {"created": True, "planted_by": "kube-admin"}}}
+kc = yaml.safe_load(decoy.file_text(ks["files"][0], ks, kstate))
+check("the first decoy file is a kubeconfig that signs in as the decoy service account",
+      ks["files"][0]["kind"] == "kubeconfig" and kc["users"][0]["user"]["token"] == "TOKEN.1" and kc["current-context"] == own["service_account"]
+      and kc["clusters"][0]["cluster"] == {"server": "https://k8s.contoso.com:6443", "certificate-authority-data": "Q0E="})
+check("the other files and the document carry the token", all("TOKEN.1" in decoy.file_text(f, ks, kstate) for f in ks["files"] if f["kind"] != "aws_credentials")
+      and any(r[2] == "TOKEN.1" for r in decoy.document_rows(ks["documents"][0], ks, kstate)))
+items = decoy.k8s_manifest(own, ks, kstate)["items"]
+check("a decoy's manifest binds no role and nothing in it says decoy",
+      [i["kind"] for i in items] == ["Namespace", "ServiceAccount"] + ["Secret"] * (len(own["secrets"]) + 1)
+      and not re.search("decoy|honey|canary", json.dumps(items), re.I))
+sql_items = [i for i in decoy.k8s_manifest({**own, "secrets": [{"name": "x", "kind": "sql", "value": "made up"}]}, ks, kstate)["items"] if i.get("type") == "Opaque"]
+check("a SQL secret leads to the decoy SQL server", sql_items[0]["stringData"]["connection-string"] == decoy.sql_connection_string(ks))
+kw = [r for r in decoy.watchlist_rows(ks, kstate) if r[1].startswith("k8s_")]
+check("the watchlist holds the namespace of its own, each secret in a shared one and both service accounts",
+      {(r[0], r[1]) for r in kw} == {(own["namespace"], "k8s_namespace"), (f"shop/{shared['secrets'][0]['name']}", "k8s_secret"),
+                                     (f"shop/{shared['token_secret']}", "k8s_secret")}
+      | {(f"system:serviceaccount:{k['namespace']}:{k['service_account']}", "k8s_service_account") for k in (own, shared)}
+      and {r[6] for r in kw} == {"kube-admin"})
+
+# plant and remove against a stand-in kubectl that records what it is asked and answers as a cluster would.
+FAKE_KUBECTL = """#!/bin/sh
+echo "$*" >> "$KLOG"
+case "$*" in
+  *"config view"*) echo '{"clusters":[{"cluster":{"server":"https://k8s.contoso.com:6443"}}]}' ;;
+  *current-context*) echo prod ;;
+  *"can-i"*) if [ -n "$KALLOW" ]; then echo yes; else echo no; exit 1; fi ;;
+  *whoami*) echo '{"status":{"userInfo":{"username":"kube-admin"}}}' ;;
+  *"create -f -"*) cat > "$KLOG.manifest" ;;
+  *"-o json"*) echo '{"data":{"token":"VE9LRU4uMg==","ca.crt":"Q0E="}}' ;;
+esac
+"""
+with tempfile.TemporaryDirectory() as tmp:
+    Path(tmp, "bin").mkdir()
+    for name, text in (("kubectl", FAKE_KUBECTL), ("az", """#!/bin/sh\necho '{"tenantId":"t","id":"s","user":{"name":"me@contoso.com"}}'\n""")):
+        Path(tmp, "bin", name).write_text(text)
+        Path(tmp, "bin", name).chmod(0o755)
+    env, log = {"PATH": f"{tmp}/bin:/usr/bin:/bin", "KLOG": f"{tmp}/log"}, Path(tmp, "log")
+    run = lambda *a, **e: subprocess.run([sys.executable, str(ROOT / "decoys" / "decoy.py"), *a], cwd=tmp, env={**env, **e}, capture_output=True, text=True)  # noqa: E731
+    r1 = run("roll", "--seed", "k3", "--domain", "contoso.com", "--users", "0", "--apps", "0", "--k8s", "1", "--files", "1")
+    r2 = run("plant", "--yes", KALLOW="1")
+    check("plant stops before it creates anything when every service account has rights",
+          r1.returncode == 0 and r2.returncode != 0 and "create -f" not in log.read_text() and not Path(tmp, "decoy-state.json").exists(), r1.stderr + r2.stderr)
+    r3 = run("plant", "--yes")
+    st = json.loads(Path(tmp, "decoy-state.json").read_text()) if r3.returncode == 0 else {"plan": {"kubernetes": [{}]}, "kubernetes": {"x": {}}}
+    k3, made = st["plan"]["kubernetes"][0], next(iter(st["kubernetes"].values()))
+    check("plant creates the decoy, reads its token back and names the planter as the cluster does",
+          r3.returncode == 0 and made["token"] == "TOKEN.2" and made["planted_by"] == "kube-admin" and "kube-audit log" in r3.stdout, r3.stderr)
+    values = [x["value"] for x in k3.get("secrets", [])]
+    check("no secret value is on a kubectl command line", values and not any(v in log.read_text() for v in values)
+          and all(json.dumps(v)[1:-1] in Path(f"{log}.manifest").read_text() for v in values))
+    r4 = run("remove", "--yes")
+    check("remove deletes the decoy's namespace in the cluster it was planted in",
+          r4.returncode == 0 and f"--context prod delete namespace {k3.get('namespace')} " in log.read_text(), r4.stderr)
+
 # With an event hub, plant needs no Sentinel workspace: every decoy's audit log goes to the hub, in the hub's region,
 # and no watchlist or Sentinel rule is touched. With both, each diagnostic setting sends to both.
 with tempfile.TemporaryDirectory() as tmp:
@@ -393,7 +471,6 @@ check("filling a watchlist that exists adds only the rows it lacks", sorted(fake
 
 # export --elastalert writes one ElastAlert rule per decoy and rule, with the decoy in its query and in every alert, and
 # a settings file changes the indexes and fields without touching the rules.
-import yaml  # noqa: E402
 with tempfile.TemporaryDirectory() as tmp:
     state_file = Path(tmp) / "decoy-state.json"
     state_file.write_text(json.dumps({"plan": pa, **sa}), encoding="utf-8")

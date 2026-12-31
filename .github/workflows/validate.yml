@@ -40,6 +40,8 @@ jobs:
         run: docker run -d --name kusto -e ACCEPT_EULA=Y -p 8080:8080 mcr.microsoft.com/azuredataexplorer/kustainer-linux:latest
       - name: Run hunts and analytics against sample rows
         run: python tests/kql/run_tests.py --require --wait 180
+      - name: Run the Kubernetes decoy rules against sample audit events
+        run: python decoys/tests/run_kql.py --require --wait 180
       - name: Replay test flows through Suricata
         run: python tests/suricata/run_tests.py
       - name: Check the rules make no noise on benign traffic and logs
@@ -187,7 +189,7 @@ jobs:
           docker inspect -f '{{.State.Health.Status}}' splunk | grep -qx healthy || { docker logs splunk | tail -50; exit 1; }
       - name: Run the searches against test events
         run: python tests/splunk/run_tests.py --url https://localhost:8089 --hec https://localhost:8088
-      - name: Run the decoy searches against raw Azure, AWS and Microsoft 365 records
+      - name: Run the decoy searches against raw Azure, AWS, Microsoft 365 and Kubernetes records
         run: python decoys/tests/run_splunk.py --url https://localhost:8089 --hec https://localhost:8088
 
   elastic:
@@ -205,7 +207,7 @@ jobs:
         run: |
           set -a; . lab/.env; set +a
           python tests/elastic/run_tests.py
-      - name: Run the decoy rules over raw records parsed by the Azure, AWS and Microsoft 365 integrations
+      - name: Run the decoy rules over raw records parsed by the Azure, AWS, Microsoft 365 and Kubernetes integrations
         run: |
           set -a; . lab/.env; set +a
           python decoys/tests/run_elastic.py
@@ -229,7 +231,7 @@ jobs:
           docker pull -q jertel/elastalert2:2.32.0
           for i in $(seq 1 60); do curl -sf http://localhost:9200 > /dev/null && break; sleep 5; done
           curl -sf http://localhost:9200 || { docker logs opensearch | tail -50; exit 1; }
-      - name: Run the ElastAlert decoy rules over raw Azure, AWS and Microsoft 365 records
+      - name: Run the ElastAlert decoy rules over raw Azure, AWS, Microsoft 365 and Kubernetes records
         run: python decoys/tests/run_elastalert.py --opensearch http://localhost:9200 --image jertel/elastalert2:2.32.0
 
   waf-iac:

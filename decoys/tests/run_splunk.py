@@ -9,7 +9,7 @@ password in SPLUNK_PASSWORD and a HTTP Event Collector token in SPLUNK_HEC_TOKEN
 1. Creates index decoys_test and points the decoys_indexes macro at it, so nothing else in the Splunk is read.
 2. Fills the decoy_assets lookup with the test decoys, in the columns `decoy.py export --splunk` writes.
 3. Sends the raw records of decoys/tests/siem_events.py under the sourcetypes the Microsoft Cloud Services, AWS,
-   Microsoft 365, Windows and Unix and Linux add-ons give them.
+   Microsoft 365, Windows and Unix and Linux add-ons give them, and Kubernetes audit events as kube:apiserver-audit.
 4. Runs every saved search of the app, with decoys_window widened to the test's own events, and checks each returns
    exactly the expected decoys: hits found, near misses left out. The macros are put back afterwards.
 
@@ -41,7 +41,7 @@ APP = build.APP
 INDEX = "decoys_test"
 SOURCETYPE = {"signin": "mscs:azure:eventhub", "audit": "mscs:azure:eventhub", "activity": "mscs:azure:eventhub",
               "resource": "mscs:azure:eventhub", "cloudtrail": "aws:cloudtrail", "o365": "o365:management:activity",
-              "windows": "XmlWinEventLog", "linux": "linux:audit"}
+              "windows": "XmlWinEventLog", "linux": "linux:audit", "kubernetes": "kube:apiserver-audit", "aks": "mscs:azure:eventhub"}
 # The Windows add-on names the source after the event log; the others' sources are free.
 SOURCE = {"windows": "XmlWinEventLog:Security"}
 # What each add-on indexes: the event's XML for Windows, the audit.log line for Linux, the JSON record for the rest.
@@ -131,7 +131,7 @@ def main():
     if "_error" in sp.rest(f"/services/apps/local/{APP}"):
         sys.exit(f"{APP} is not installed in this Splunk")
     now = dt.datetime.now(dt.timezone.utc)
-    rows, records, expected = S.cases(now)
+    rows, records, expected = S.add_cases(S.cases(now), S.aks_cases(now))
 
     # 1. A clean index of our own.
     if "_error" not in sp.rest(f"/services/data/indexes/{INDEX}"):

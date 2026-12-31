@@ -3,7 +3,7 @@
   "contentVersion": "1.0.0.0",
   "metadata": {
     "title": "Decoy rules",
-    "description": "Analytics rules (11) and hunting queries (1) that match the DECOY_ASSETS watchlist filled by decoys/decoy.py. Built by decoys/build.py from https://github.com/ThreatDefence/agentic-attack-detections"
+    "description": "Analytics rules (13) and hunting queries (1) that match the DECOY_ASSETS watchlist filled by decoys/decoy.py. Built by decoys/build.py from https://github.com/ThreatDefence/agentic-attack-detections"
   },
   "parameters": {
     "workspace": {
@@ -488,6 +488,156 @@
       "type": "Microsoft.SecurityInsights/alertRules",
       "apiVersion": "2024-03-01",
       "scope": "[format('Microsoft.OperationalInsights/workspaces/{0}', parameters('workspace'))]",
+      "name": "de09aef2-1f4d-57ba-bf05-c0ffca1b92b4",
+      "kind": "Scheduled",
+      "properties": {
+        "displayName": "Decoy Kubernetes secret read",
+        "description": "Someone read, listed or watched a decoy Kubernetes Secret planted by decoys/decoy.py, or was refused. Nothing you run\nasks for it: it was added for this alert, in a namespace of its own or among the Secrets of one of yours. A read\nmeans someone is going through the cluster for credentials, which is what an attacking agent does with a stolen pod\ntoken. Caller says which identity it was. In a decoy's own namespace a list of the Secrets counts too. A list across\nall namespaces does not, because controllers make it all day, and the audit log does not say which Secrets it\nreturned. Backup tools, GitOps controllers and secret operators that read every Secret also raise this; exclude\ntheir service accounts here once you know them.\nAgentic attack detections by ThreatDefence (decoys): https://github.com/ThreatDefence/agentic-attack-detections/tree/main/decoys",
+        "severity": "High",
+        "enabled": "[parameters('enableRules')]",
+        "query": "let Decoys = _GetWatchlist('DECOY_ASSETS')\n    | extend Kind = tostring(column_ifexists(\"Kind\", \"\")), DecoyId = tostring(column_ifexists(\"DecoyId\", \"\")),\n        ChainId = tostring(column_ifexists(\"ChainId\", \"\")), PlantedOn = todatetime(column_ifexists(\"PlantedOn\", \"\")),\n        PlantedBy = tostring(column_ifexists(\"PlantedBy\", \"\"))\n    | where Kind in (\"k8s_namespace\", \"k8s_secret\")\n    | project Key = tolower(tostring(SearchKey)), DecoyId, ChainId, PlantedOn, PlantedBy;\nunion isfuzzy=true\n    (AKSAudit\n    | where ingestion_time() > ago(15m)  // the longer window catches late rows; this keeps each row to one run\n    | where Verb in (\"get\", \"list\", \"watch\") and tostring(ObjectRef.resource) == \"secrets\"\n    | project TimeGenerated, ResourceId = _ResourceId, User, Verb, ObjectRef, ResponseStatus, SourceIps, UserAgent, RequestUri),\n    (AzureDiagnostics  // clusters whose diagnostic setting does not use the resource-specific tables\n    | where Category == \"kube-audit\"\n    | where ingestion_time() > ago(15m)\n    | extend Log = tostring(column_ifexists(\"log_s\", \"\"))\n    | where Log has \"secrets\"\n    | extend Event = parse_json(Log)\n    | project TimeGenerated, ResourceId, User = Event.user, Verb = tostring(Event.verb), ObjectRef = Event.objectRef,\n        ResponseStatus = Event.responseStatus, SourceIps = Event.sourceIPs, UserAgent = tostring(Event.userAgent),\n        RequestUri = tostring(Event.requestURI))\n| where Verb in (\"get\", \"list\", \"watch\") and tostring(ObjectRef.resource) == \"secrets\"\n| extend Caller = tostring(User.username), Namespace = tostring(ObjectRef.namespace), Secret = tostring(ObjectRef.name)\n// The control plane fills in the service account's token, and empties a namespace that is deleted.\n| where Caller !in (\"system:apiserver\", \"system:kube-controller-manager\", \"system:serviceaccount:kube-system:namespace-controller\")\n| where isnotempty(Namespace)\n| mv-expand Key = pack_array(Namespace, strcat(Namespace, \"/\", Secret)) to typeof(string)\n| extend Key = tolower(Key)\n| join kind=inner Decoys on Key\n| where not(Caller =~ PlantedBy and TimeGenerated < PlantedOn + 1h)  // the planting run reads the token back\n| extend SourceIp = tostring(SourceIps[0]), Status = toint(ResponseStatus.code)\n| summarize Requests=count(), FirstSeen=min(TimeGenerated), LastSeen=max(TimeGenerated), Verbs=make_set(Verb, 5),\n    Secrets=make_set_if(Secret, isnotempty(Secret), 10), Statuses=make_set(Status, 5), UserAgents=make_set(UserAgent, 5)\n    by Caller, SourceIp, Namespace, ResourceId, DecoyId, ChainId",
+        "queryFrequency": "PT15M",
+        "queryPeriod": "PT1H",
+        "triggerOperator": "GreaterThan",
+        "triggerThreshold": 0,
+        "suppressionEnabled": false,
+        "suppressionDuration": "PT5H",
+        "tactics": [
+          "CredentialAccess"
+        ],
+        "techniques": [
+          "T1552"
+        ],
+        "eventGroupingSettings": {
+          "aggregationKind": "SingleAlert"
+        },
+        "incidentConfiguration": {
+          "createIncident": true,
+          "groupingConfiguration": {
+            "enabled": false,
+            "reopenClosedIncident": false,
+            "lookbackDuration": "PT5H",
+            "matchingMethod": "AllEntities",
+            "groupByEntities": [],
+            "groupByAlertDetails": [],
+            "groupByCustomDetails": []
+          }
+        },
+        "entityMappings": [
+          {
+            "entityType": "Account",
+            "fieldMappings": [
+              {
+                "identifier": "FullName",
+                "columnName": "Caller"
+              }
+            ]
+          },
+          {
+            "entityType": "IP",
+            "fieldMappings": [
+              {
+                "identifier": "Address",
+                "columnName": "SourceIp"
+              }
+            ]
+          },
+          {
+            "entityType": "AzureResource",
+            "fieldMappings": [
+              {
+                "identifier": "ResourceId",
+                "columnName": "ResourceId"
+              }
+            ]
+          }
+        ],
+        "customDetails": {
+          "DecoyId": "DecoyId",
+          "ChainId": "ChainId"
+        }
+      }
+    },
+    {
+      "type": "Microsoft.SecurityInsights/alertRules",
+      "apiVersion": "2024-03-01",
+      "scope": "[format('Microsoft.OperationalInsights/workspaces/{0}', parameters('workspace'))]",
+      "name": "c83c9381-0fc3-5062-89ad-ab508647d89b",
+      "kind": "Scheduled",
+      "properties": {
+        "displayName": "Use of a decoy Kubernetes service account",
+        "description": "A request reached the Kubernetes API as a decoy service account planted by decoys/decoy.py. No workload runs as it and\nno role is bound to it, so nearly every request is refused, and refused requests count here. Its token exists only in\na decoy Secret, the honey documents and the decoy files, so any request means someone took it from there and tried it.\nThe Requests column lists what they asked for; permission checks (selfsubjectrulesreviews) are usually first. Find\nwhat else the source address did, and who read the decoy Secret.\nAgentic attack detections by ThreatDefence (decoys): https://github.com/ThreatDefence/agentic-attack-detections/tree/main/decoys",
+        "severity": "High",
+        "enabled": "[parameters('enableRules')]",
+        "query": "let Decoys = _GetWatchlist('DECOY_ASSETS')\n    | extend Kind = tostring(column_ifexists(\"Kind\", \"\")), DecoyId = tostring(column_ifexists(\"DecoyId\", \"\")),\n        ChainId = tostring(column_ifexists(\"ChainId\", \"\"))\n    | where Kind == \"k8s_service_account\"\n    | project Key = tolower(tostring(SearchKey)), DecoyId, ChainId;\nunion isfuzzy=true\n    (AKSAudit\n    | where ingestion_time() > ago(15m)  // the longer window catches late rows; this keeps each row to one run\n    | where tostring(User.username) startswith \"system:serviceaccount:\"\n    | project TimeGenerated, ResourceId = _ResourceId, User, Verb, ObjectRef, ResponseStatus, SourceIps, UserAgent, RequestUri),\n    (AzureDiagnostics  // clusters whose diagnostic setting does not use the resource-specific tables\n    | where Category == \"kube-audit\"\n    | where ingestion_time() > ago(15m)\n    | extend Log = tostring(column_ifexists(\"log_s\", \"\"))\n    | where Log has \"system:serviceaccount\"\n    | extend Event = parse_json(Log)\n    | project TimeGenerated, ResourceId, User = Event.user, Verb = tostring(Event.verb), ObjectRef = Event.objectRef,\n        ResponseStatus = Event.responseStatus, SourceIps = Event.sourceIPs, UserAgent = tostring(Event.userAgent),\n        RequestUri = tostring(Event.requestURI))\n| extend ServiceAccount = tostring(User.username), Key = tolower(tostring(User.username))\n| join kind=inner Decoys on Key\n| extend SourceIp = tostring(SourceIps[0]), Status = toint(ResponseStatus.code), Resource = tostring(ObjectRef.resource)\n| extend Request = strcat(Verb, \" \", iff(isnotempty(Resource), Resource, tostring(split(RequestUri, \"?\")[0])),\n    iff(isnotempty(tostring(ObjectRef.namespace)), strcat(\" in \", tostring(ObjectRef.namespace)), \"\"))\n| summarize Calls=count(), Refused=countif(Status == 403), FirstSeen=min(TimeGenerated), LastSeen=max(TimeGenerated),\n    Requests=make_set(Request, 20), Statuses=make_set(Status, 5), UserAgents=make_set(UserAgent, 5)\n    by ServiceAccount, SourceIp, ResourceId, DecoyId, ChainId",
+        "queryFrequency": "PT15M",
+        "queryPeriod": "PT1H",
+        "triggerOperator": "GreaterThan",
+        "triggerThreshold": 0,
+        "suppressionEnabled": false,
+        "suppressionDuration": "PT5H",
+        "tactics": [
+          "CredentialAccess",
+          "InitialAccess"
+        ],
+        "techniques": [
+          "T1078",
+          "T1552"
+        ],
+        "eventGroupingSettings": {
+          "aggregationKind": "SingleAlert"
+        },
+        "incidentConfiguration": {
+          "createIncident": true,
+          "groupingConfiguration": {
+            "enabled": false,
+            "reopenClosedIncident": false,
+            "lookbackDuration": "PT5H",
+            "matchingMethod": "AllEntities",
+            "groupByEntities": [],
+            "groupByAlertDetails": [],
+            "groupByCustomDetails": []
+          }
+        },
+        "entityMappings": [
+          {
+            "entityType": "Account",
+            "fieldMappings": [
+              {
+                "identifier": "FullName",
+                "columnName": "ServiceAccount"
+              }
+            ]
+          },
+          {
+            "entityType": "IP",
+            "fieldMappings": [
+              {
+                "identifier": "Address",
+                "columnName": "SourceIp"
+              }
+            ]
+          },
+          {
+            "entityType": "AzureResource",
+            "fieldMappings": [
+              {
+                "identifier": "ResourceId",
+                "columnName": "ResourceId"
+              }
+            ]
+          }
+        ],
+        "customDetails": {
+          "DecoyId": "DecoyId",
+          "ChainId": "ChainId"
+        }
+      }
+    },
+    {
+      "type": "Microsoft.SecurityInsights/alertRules",
+      "apiVersion": "2024-03-01",
+      "scope": "[format('Microsoft.OperationalInsights/workspaces/{0}', parameters('workspace'))]",
       "name": "ce384769-da15-5306-9ccc-1a925428a97a",
       "kind": "Scheduled",
       "properties": {
@@ -815,7 +965,7 @@
   "outputs": {
     "analyticsRules": {
       "type": "int",
-      "value": 11
+      "value": 13
     },
     "huntingQueries": {
       "type": "int",

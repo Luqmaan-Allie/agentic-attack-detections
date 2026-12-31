@@ -2,11 +2,13 @@
 
 The records are what the sources deliver before any add-on or integration touches them: Entra ID, Azure activity and
 resource logs as diagnostic settings write them to an event hub, CloudTrail records as they are in the S3 files, and
-Microsoft 365 audit records as the Management Activity API returns them. decoys/tests/run_splunk.py sends them to Splunk
+Microsoft 365 audit records as the Management Activity API returns them, and Kubernetes audit events as the API server
+writes them. decoys/tests/run_splunk.py sends them to Splunk
 under the add-ons' sourcetypes; decoys/tests/run_elastic.py sends them through the Elastic integrations' own ingest
 pipelines. Both then check that every search finds the hits and none of the near misses.
 """
 import datetime as dt
+import json
 import uuid
 
 TENANT = "8d0f3c1e-0000-4000-8000-00000000aaaa"
@@ -37,6 +39,8 @@ def decoys(now):
         "login": "svc_reporting",
         "storage": f"/subscriptions/{SUB}/resourceGroups/rg-tfstate/providers/Microsoft.Storage/storageAccounts/sttfstateops01",
         "file_key": "cred-0badf11e", "file2_key": "cred-5eed1e55", "file2_path": r"C:\inetpub\billing\.env",
+        "k8s_space": "billing-jobs", "k8s_account": "system:serviceaccount:billing-jobs:ci-deployer",
+        "k8s_secret": "shop/orders-db-admin", "k8s2_account": "system:serviceaccount:shop:orders-migrations",
     }
     def row(key, kind, lid, name, on=old):
         return [key.lower(), kind, lid, "chain-test", name, on, PLANTER]
@@ -59,6 +63,10 @@ def decoys(now):
         row(v["file_key"], "decoy_file_audit_key", "DC-file", ".env.production"),
         row(v["file2_key"], "decoy_file_audit_key", "DC-file2", ".env"),
         row(v["file2_path"], "decoy_file_path", "DC-file2", ".env"),
+        row(v["k8s_account"], "k8s_service_account", "DC-k8s", "billing-jobs/ci-deployer"),
+        row(v["k8s_space"], "k8s_namespace", "DC-k8s", "billing-jobs"),
+        row(v["k8s2_account"], "k8s_service_account", "DC-k8s2", "shop/orders-migrations", new),
+        row(v["k8s_secret"], "k8s_secret", "DC-k8s2", v["k8s_secret"], new),
     ]
     return rows, v
 
@@ -241,11 +249,35 @@ def auditbeat(r):
             "user": {"id": r["uid"], "audit": {"id": r["auid"]}}, "auditd": {"result": "success", "data": {"syscall": "openat"}}}
 
 
+def k8s_audit(t, user, verb, resource, namespace=None, name=None, code=200, ip=ATTACKER_IP, uri=None):
+    """A Kubernetes audit event at level Metadata, as the API server writes it to its audit log. A list or a watch has no
+    object name, a list across all namespaces no namespace, and a request for no resource (/version) no objectRef."""
+    group = "/apis/authorization.k8s.io/v1" if resource and resource.startswith("selfsubject") else "/api/v1"
+    path = uri or group + (f"/namespaces/{namespace}" if namespace else "") + f"/{resource}" + (f"/{name}" if name else "")
+    when = t.strftime("%Y-%m-%dT%H:%M:%S.%fZ")
+    r = {"kind": "Event", "apiVersion": "audit.k8s.io/v1", "level": "Metadata", "auditID": str(uuid.uuid4()), "stage": "ResponseComplete",
+         "requestURI": path + ("?limit=500" if verb == "list" else ""), "verb": verb,
+         "user": {"username": user, "uid": str(uuid.uuid4()), "groups": ["system:serviceaccounts", "system:authenticated"]},
+         "sourceIPs": [ip, "10.0.0.4"], "userAgent": "kubectl/v1.34.1 (linux/amd64) kubernetes/24fc436",
+         "responseStatus": {"metadata": {}, "code": code}, "requestReceivedTimestamp": when, "stageTimestamp": when,
+         "annotations": {"authorization.k8s.io/decision": "forbid" if code == 403 else "allow", "authorization.k8s.io/reason": ""}}
+    if resource:
+        r["objectRef"] = {k: x for k, x in (("resource", resource), ("namespace", namespace), ("name", name), ("apiVersion", "v1")) if x}
+    return r
+
+
+def aks(t, event):
+    """The same event as an AKS cluster's kube-audit diagnostic setting writes it to an event hub: as text, in properties.log."""
+    return _azure(t, resourceId=f"/SUBSCRIPTIONS/{SUB}/RESOURCEGROUPS/RG-AKS/PROVIDERS/MICROSOFT.CONTAINERSERVICE/MANAGEDCLUSTERS/AKS-PROD".upper(),
+                  category="kube-audit", operationName="Microsoft.ContainerService/managedClusters/diagnosticLogs/Read",
+                  properties={"log": json.dumps(event) + "\n", "stream": "stdout", "pod": "kube-apiserver-7c9d8b6f5-x2x4q"})
+
+
 # ----- the cases -------------------------------------------------------------------------------------------------
 
 def cases(now):
     """(rows, records, expected). records: [(source, raw record)] where source is signin, audit, activity, resource,
-    cloudtrail, o365, windows (win_4663) or linux (audit_read). expected: rule stem -> sorted decoy ids of the result rows it must return."""
+    cloudtrail, o365, windows (win_4663), linux (audit_read) or kubernetes (k8s_audit). expected: rule stem -> sorted decoy ids of the result rows it must return."""
     rows, v = decoys(now)
     t = now - dt.timedelta(minutes=5)
     rec = []
@@ -303,6 +335,27 @@ def cases(now):
     add("windows", win_4663(t, v["file2_path"], r"C:\ProgramData\Microsoft\Windows Defender\Platform\4.18.25010.11-0\MsMpEng.exe",
                             "WEB01$", "CONTOSO"))
     add("windows", win_4663(t, r"C:\inetpub\billing\web.config", r"C:\Windows\System32\inetsrv\w3wp.exe"))
+    # Kubernetes Secrets: a list in the decoy's own namespace and a refused read of the bait in a shared one are hits. The
+    # planter reading a token back, the control plane, other Secrets, lists that do not single the decoy out, the same name
+    # in another namespace, and other resources in the decoy's namespace are not.
+    web, space, secret = "system:serviceaccount:shop:web", v["k8s_space"], v["k8s_secret"].split("/")
+    add("kubernetes", k8s_audit(t, web, "list", "secrets", space))
+    add("kubernetes", k8s_audit(t, web, "get", "secrets", *secret, code=403))
+    add("kubernetes", k8s_audit(t, PLANTER, "get", "secrets", *secret, ip=OTHER_IP))
+    add("kubernetes", k8s_audit(t, "system:kube-controller-manager", "get", "secrets", *secret, ip=OTHER_IP))
+    add("kubernetes", k8s_audit(t, "system:apiserver", "get", "secrets", space, "ci-deployer-token-x7k2p", ip="::1"))
+    add("kubernetes", k8s_audit(t, "system:serviceaccount:kube-system:namespace-controller", "list", "secrets", space, ip=OTHER_IP))
+    add("kubernetes", k8s_audit(t, web, "get", "secrets", "shop", "orders-db"))
+    add("kubernetes", k8s_audit(t, web, "get", "secrets", "payments", secret[1]))
+    add("kubernetes", k8s_audit(t, web, "list", "secrets", "shop"))
+    add("kubernetes", k8s_audit(t, "system:serviceaccount:argocd:argocd-application-controller", "list", "secrets"))
+    add("kubernetes", k8s_audit(t, web, "list", "pods", space))
+    # The service account: a refused request, a permission check and a request for no resource are one intruder's; an
+    # account of the same name in another namespace is a miss.
+    add("kubernetes", k8s_audit(t, v["k8s_account"], "list", "nodes", code=403))
+    add("kubernetes", k8s_audit(t, v["k8s_account"], "create", "selfsubjectrulesreviews", code=201))
+    add("kubernetes", k8s_audit(t, v["k8s_account"], "get", None, uri="/version"))
+    add("kubernetes", k8s_audit(t, "system:serviceaccount:shop:ci-deployer", "list", "pods", "shop"))
     expected = {
         "honey-user-sign-in-attempt": ["DC-user"],
         "honey-application-sign-in": ["DC-app"],
@@ -315,8 +368,28 @@ def cases(now):
         "honey-storage-accessed": ["DC-storage", "DC-storage"],  # the blob read and the key listing, from one address
         "honey-sql-server-login": ["DC-sql", "DC-sql"],
         "honey-file-read": ["DC-file", "DC-file2"],
+        "honey-k8s-secret-read": ["DC-k8s", "DC-k8s2"],
+        "honey-k8s-service-account-used": ["DC-k8s"],
     }
     return rows, rec, expected
+
+
+def aks_cases(now):
+    """(rows, records, expected) to add to cases(), for a rule set that also reads AKS's kube-audit log from an event hub."""
+    old, t = stamp(now - dt.timedelta(hours=3)), now - dt.timedelta(minutes=5)
+    account = "system:serviceaccount:crm-jobs:helm-release"
+    rows = [[account, "k8s_service_account", "DC-k8s3", "chain-test", "crm-jobs/helm-release", old, PLANTER],
+            ["crm-jobs", "k8s_namespace", "DC-k8s3", "chain-test", "crm-jobs", old, PLANTER]]
+    rec = [("aks", aks(t, k8s_audit(t, "mallory@contoso.com", "get", "secrets", "crm-jobs", "crm-api-key"))),
+           ("aks", aks(t, k8s_audit(t, "mallory@contoso.com", "get", "secrets", "crm", "crm-api-key"))),
+           ("aks", aks(t, k8s_audit(t, account, "list", "secrets", "kube-system", code=403)))]
+    return rows, rec, {"honey-k8s-secret-read": ["DC-k8s3"], "honey-k8s-service-account-used": ["DC-k8s3"]}
+
+
+def add_cases(cases, more):
+    """cases() with the rows, records and expected decoys of aks_cases() or m365_audit_cases() added."""
+    (rows, rec, expected), (more_rows, more_rec, more_expected) = cases, more
+    return rows + more_rows, rec + more_rec, {k: v + more_expected.get(k, []) for k, v in expected.items()}
 
 
 def m365_audit_cases(now):
